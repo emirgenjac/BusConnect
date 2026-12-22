@@ -1,0 +1,13 @@
+{
+  "name": "busconnect-elaborat",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "pdf": "node render-pdf.mjs"
+  },
+  "dependencies": {
+    "@pdf-lib/fontkit": "^1.1.1",
+    "pdf-lib": "^1.17.1",
+    "puppeteer-core": "^26.1.0"
+  }
+}

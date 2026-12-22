@@ -1,0 +1,31 @@
+{
+  "name": "busconnect",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,green \"npm run start:dev -w @busconnect/api\" \"npm run dev -w @busconnect/web\"",
+    "dev:api": "npm run start:dev -w @busconnect/api",
+    "dev:web": "npm run dev -w @busconnect/web",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "db:migrate": "prisma migrate dev",
+    "db:seed": "prisma db seed",
+    "db:generate": "prisma generate"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0",
+    "prisma": "^7.10.1",
+    "tsx": "^4.23.16"
+  },
+  "dependencies": {
+    "@prisma/client": "^7.10.1",
+    "dotenv": "^18.0.10"
+  }
+}

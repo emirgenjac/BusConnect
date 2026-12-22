@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+<meta charset="utf-8" />
+<title>BusConnect — Elaborat projekta i plan realizacije</title>
+<style>
+  :root {
+    --ink: #14242c;
+    --navy: #16303a;
+    --muted: #5c6b73;
+    --line: #d5dee3;
+    --wash: #f3f6f7;
+    --paper: #f7f4ee;
+    --amber: #8d4e16;
+    --rule: #c4622d;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: Cambria, "Palatino Linotype", Palatino, serif;
+    font-size: 10.5pt;
+    line-height: 1.42;
+    color: var(--ink);
+    background: white;
+  }
+  @page { size: A4; margin: 18mm 15mm 16mm 15mm; }
+  @page er { size: A4 landscape; margin: 14mm 12mm 12mm 12mm; }
+  h1, h2, h3, h4, .sans, table, .caption, .eyebrow, .display, .deck, .kind, .meta, .toc a, .kicker {
+    font-family: Calibri, "Segoe UI", sans-serif;
+  }
+  h1 {
+    font-size: 16.5pt;
+    line-height: 1.15;
+    font-weight: 700;
+    color: var(--navy);
+    margin: 1.15em 0 0.35em;
+    padding-bottom: 0.12em;
+    border-bottom: 2px solid var(--navy);
+    break-after: avoid;
+  }
+  h2 {
+    font-size: 12.5pt;
+    line-height: 1.2;
+    font-weight: 700;
+    color: var(--navy);
+    margin: 1em 0 0.3em;
+    break-after: avoid;
+  }
+  h3 {
+    font-size: 11pt;
+    font-weight: 700;
+    color: var(--navy);
+    margin: 0.85em 0 0.2em;
+    break-after: avoid;
+  }
+  p { margin: 0.35em 0 0.55em; orphans: 3; widows: 3; }
+  a { color: var(--navy); }
+  strong { font-weight: 700; }
+  ul, ol { margin: 0.3em 0 0.6em; padding-left: 1.15em; }
+  li { margin: 0.12em 0; }
+  code {
+    font-family: Consolas, "Cascadia Mono", monospace;
+    font-size: 0.88em;
+  }
+  pre {
+    font-family: Consolas, "Cascadia Mono", monospace;
+    font-size: 8.4pt;
+    line-height: 1.35;
+    background: var(--wash);
+    border: 1px solid var(--line);
+    padding: 8px 10px;
+    white-space: pre-wrap;
+    break-inside: avoid;
+    margin: 0.4em 0 0.7em;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.35em 0 0.8em;
+    font-size: 9pt;
+    line-height: 1.3;
+  }
+  th {
+    background: var(--navy);
+    color: white;
+    text-align: left;
+    font-weight: 700;
+    padding: 4px 6px;
+    vertical-align: bottom;
+  }
+  td {
+    padding: 3px 6px;
+    vertical-align: top;
+    border-bottom: 1px solid var(--line);
+  }
+  tbody tr:nth-child(even) td { background: #f6f8f9; }
+  tr.total td { background: var(--navy); color: white; font-weight: 700; border: 0; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td.mono, .mono { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.3pt; }
+  table.dict { break-inside: avoid; }
+  thead { display: table-header-group; }
+  .caption {
+    font-size: 9pt;
+    color: var(--muted);
+    margin: 0.2em 0 0.6em;
+  }
+  .callout {
+    background: var(--paper);
+    border-left: 3px solid var(--rule);
+    padding: 7px 11px;
+    margin: 0.5em 0 0.75em;
+    break-inside: avoid;
+  }
+  .callout p:last-child { margin-bottom: 0; }
+  .cover { break-after: page; }
+  .eyebrow {
+    margin: 8mm 0 0;
+    font-size: 10pt;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--amber);
+    font-weight: 700;
+  }
+  .kicker {
+    margin: 1mm 0 0;
+    font-size: 11pt;
+    color: var(--muted);
+  }
+  .display {
+    font-size: 42pt;
+    line-height: 0.95;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--navy);
+    margin: 10mm 0 3mm;
+  }
+  .deck {
+    font-size: 13pt;
+    line-height: 1.3;
+    color: var(--ink);
+    max-width: 160mm;
+    margin: 0 0 5mm;
+  }
+  .bar { height: 3px; width: 42mm; background: var(--rule); margin: 0 0 5mm; }
+  .kind {
+    font-size: 14pt;
+    font-weight: 700;
+    color: var(--navy);
+    margin: 0 0 4mm;
+  }
+  .abstract { max-width: 165mm; font-size: 11pt; }
+  table.meta { width: 150mm; margin-top: 14mm; }
+  table.meta td { background: transparent; border-bottom: 1px solid var(--line); padding: 4px 8px 4px 0; }
+  table.meta td:first-child { width: 42mm; color: var(--muted); font-weight: 700; }
+  .cover-note { margin-top: 8mm; color: var(--muted); font-family: Calibri, "Segoe UI", sans-serif; font-size: 9.5pt; }
+  .toc { margin: 0.2em 0 0.8em; }
+  .toc a {
+    display: flex;
+    gap: 8px;
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 11pt;
+    padding: 2px 0;
+    border-bottom: 1px dotted #c5d0d5;
+  }
+  .toc .dots { flex: 1; }
+  .toc .pg { min-width: 8mm; text-align: right; color: var(--navy); font-weight: 700; }
+  .er-sheet { page: er; break-before: page; break-after: page; }
+  .er-sheet h2 { margin-top: 0; border: 0; }
+  .er-sheet svg { width: 100%; height: auto; display: block; }
+  .keep { break-inside: avoid; }
+  .small { font-size: 9.5pt; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <p class="eyebrow">STEM LABS · Stručna praksa</p>
+  <p class="kicker">Projektni zadatak 03</p>
+  <p class="display">BusConnect</p>
+  <p class="deck">Sistem za praćenje autobusa, raspoređivanje vozila i informisanje putnika</p>
+  <div class="bar"></div>
+  <p class="kind">Elaborat projekta i plan realizacije</p>
+  <p class="abstract">Prototip za jednog manjeg gradskog ili prigradskog prevoznika. Dispečer ručno planira polaske i dodjeljuje vozilo i vozača bez vremenskog preklopa. Vozač pokrene vožnju, uređaj šalje GPS, putnik na telefonu vidi red vožnje i svježu lokaciju aktivnog autobusa.</p>
+  <table class="meta">
+    <tr><td>Student</td><td>Emir</td></tr>
+    <tr><td>Mentor</td><td></td></tr>
+    <tr><td>Verzija</td><td>1.0 · 9. decembar 2026.</td></tr>
+    <tr><td>Status</td><td>Elaborat i plan, prije implementacije koda</td></tr>
+    <tr><td>Planirani napor</td><td>140 sati</td></tr>
+    <tr><td>Fond prakse</td><td>180 sati, od toga ovaj zadatak nije unaprijed razveden</td></tr>
+  </table>
+  <p class="cover-note">Demonstracijski podaci. Koordinate i nazivi stajališta u ovom dokumentu nisu službeni podaci prevoznika. Mentor upisuje ime pri preuzimanju.</p>
+</section>
+
+<h1>Sadržaj</h1>
+<nav class="toc">
+  <a href="#s1"><span>1. Uvod</span><span class="dots"></span><span class="pg">2</span></a>
+  <a href="#s2"><span>2. Predmet i cilj</span><span class="dots"></span><span class="pg">3</span></a>
+  <a href="#s3"><span>3. Korisnici i uloge</span><span class="dots"></span><span class="pg">3</span></a>
+  <a href="#s4"><span>4. Opseg i granice</span><span class="dots"></span><span class="pg">3</span></a>
+  <a href="#s5"><span>5. Scenariji rada</span><span class="dots"></span><span class="pg">4</span></a>
+  <a href="#s6"><span>6. Funkcionalni zahtjevi</span><span class="dots"></span><span class="pg">4</span></a>
+  <a href="#s7"><span>7. Poslovna pravila</span><span class="dots"></span><span class="pg">5</span></a>
+  <a href="#s8"><span>8. Sigurnost, pouzdanost i podaci</span><span class="dots"></span><span class="pg">5</span></a>
+  <a href="#s9"><span>9. Tehnološki stack</span><span class="dots"></span><span class="pg">6</span></a>
+  <a href="#s10"><span>10. Arhitektura</span><span class="dots"></span><span class="pg">7</span></a>
+  <a href="#s11"><span>11. Model podataka</span><span class="dots"></span><span class="pg">8</span></a>
+  <a href="#s12"><span>12. Ekrani</span><span class="dots"></span><span class="pg">12</span></a>
+  <a href="#s13"><span>13. API</span><span class="dots"></span><span class="pg">12</span></a>
+  <a href="#s14"><span>14. Plan implementacije</span><span class="dots"></span><span class="pg">13</span></a>
+  <a href="#s15"><span>15. Taskovi</span><span class="dots"></span><span class="pg">13</span></a>
+  <a href="#s16"><span>16. Vremenski okvir</span><span class="dots"></span><span class="pg">16</span></a>
+  <a href="#s17"><span>17. Testiranje i prihvatanje</span><span class="dots"></span><span class="pg">16</span></a>
+  <a href="#s18"><span>18. Predaja</span><span class="dots"></span><span class="pg">17</span></a>
+  <a href="#s19"><span>19. Proširenja</span><span class="dots"></span><span class="pg">18</span></a>
+  <a href="#s20"><span>20. Rizici i pretpostavke</span><span class="dots"></span><span class="pg">18</span></a>
+  <a href="#s21"><span>21. Mapiranje na zadatak</span><span class="dots"></span><span class="pg">18</span></a>
+  <a href="#s22"><span>22. Demonstracijski podaci</span><span class="dots"></span><span class="pg">18</span></a>
+  <a href="#s23"><span>23. Izvori</span><span class="dots"></span><span class="pg">19</span></a>
+</nav>
+
+<h1 id="s1">1. Uvod</h1>
+<p>Ovo je elaborat projektnog zadatka 03, BusConnect, u okviru stručne prakse u STEM LABS. Dokument fiksira šta prototip radi, koji su mu podaci, kojim se redom gradi i koliko sati je predviđeno. Izvorni kod nije predmet ove verzije. Implementacija treba slijediti ovaj elaborat, a odstupanje se bilježi u dnevniku prakse i usaglašava s mentorom.</p>
+<p>Zadatak traži web prototip za upravljanje linijama, polascima, rasporedom vozila i prikazom lokacije autobusa tokom vožnje. Namijenjen je manjem gradskom ili prigradskom prevozniku. Dispečer dobija uredniji dan, putnik dobija čitljiv red vožnje i, kad je mjerenje svježe, položaj aktivnog autobusa.</p>
+<p>Ukupan fond prakse je 180 sati. Sati za ovaj zadatak nisu unaprijed razvedeni. Student dinamiku dogovara s mentorom. Ovaj plan predviđa <strong>140 sati</strong> za BusConnect, tako da ostaje prostor za mentorske primjedbe i eventualne dodatne zadatke nakon prihvatanja.</p>
+
+<h1 id="s2">2. Predmet i cilj</h1>
+<p>Cilj je prototip koji se može demonstrirati na izmišljenim podacima i na jednoj probnoj šetnji s telefonom. Stvarni autobus i ugradnja u vozilo nisu uslov za završetak.</p>
+<p>Sistem pokriva jednu prevozničku organizaciju. Donja granica demonstracije: dvije linije, pet stajališta i tri autobusa. Seed u ovom planu ide malo iznad toga (dvije linije, sedam stajališta, tri autobusa, dva vozača, jedan dispečer) da linija B ima vlastita krajnja stajališta, a da Tržnica bude zajednička.</p>
+<h2>2.1 Ciljevi koji se provjeravaju na predaji</h2>
+<ul>
+  <li>Dispečer vodi autobuse, vozače, linije, smjerove, stajališta i redoslijed, te planira polazak s vremenima po stajalištima.</li>
+  <li>Dodjela istog autobusa ili istog vozača na preklapajući interval biva odbijena, uz jasnu poruku.</li>
+  <li>Vozač vidi samo svoje polaske, potvrdi početak i završetak, i tokom vožnje ne mora gledati u ekran.</li>
+  <li>Uređaj šalje GPS samo dok je vožnja tog autobusa aktivna. Javna karta pokazuje svježu tačku ili jasnu poruku da je nema.</li>
+  <li>Kašnjenje je razlika stvarnog i planiranog početka. Nije prognoza dolaska na sljedeća stajališta.</li>
+  <li>Nakon završetka autobus nestaje s javne karte. CSV izvještaj ostaje dispečeru.</li>
+</ul>
+
+<h1 id="s3">3. Korisnici i uloge</h1>
+<p>Putnik nema nalog. Dispečer i vozač imaju nalog. Uređaj koji šalje lokaciju ima poseban token, odvojen od lozinke vozača. Uloga <span class="mono">admin</span> dijeli ekrane s dispečerom i postoji da se prava mogu razdvojiti bez nove tablice.</p>
+<table>
+  <thead><tr><th>Akcija</th><th>admin</th><th>dispečer</th><th>vozač</th><th>putnik</th><th>uređaj</th></tr></thead>
+  <tbody>
+    <tr><td>Šifrarnici i polasci</td><td>da</td><td>da</td><td>ne</td><td>ne</td><td>ne</td></tr>
+    <tr><td>Dodjela i dnevni raspored</td><td>da</td><td>da</td><td>ne</td><td>ne</td><td>ne</td></tr>
+    <tr><td>Svoji polasci, početak i kraj</td><td>ne</td><td>zatvaranje zaglavljene vožnje</td><td>samo svoji</td><td>ne</td><td>ne</td></tr>
+    <tr><td>Upis GPS tačke</td><td>ne</td><td>ne</td><td>ne</td><td>ne</td><td>da, uz aktivnu vožnju</td></tr>
+    <tr><td>Javni red vožnje i karta</td><td>da</td><td>da</td><td>da</td><td>da</td><td>ne</td></tr>
+    <tr><td>CSV izvještaj</td><td>da</td><td>da</td><td>ne</td><td>ne</td><td>ne</td></tr>
+  </tbody>
+</table>
+<p>Javni odgovor ne sadrži ime, telefon ni e-poštu vozača, hash lozinke ni token uređaja.</p>
+
+<h1 id="s4">4. Opseg i granice</h1>
+<p>Prototip radi ručno planiranje, praćenje aktivne vožnje i putnički pregled. Sljedeće ostaje izvan 140 sati, i navedeno je u poglavlju 19 ako se kasnije otvori:</p>
+<ul>
+  <li>automatska optimizacija rasporeda i automatsko preporučivanje polaska;</li>
+  <li>prodaja karata i naplata;</li>
+  <li>navigacija, map-matching GPS traga na cestu i tačna procjena dolaska po stajalištima;</li>
+  <li>uvoz GTFS ili GTFS-Realtime;</li>
+  <li>integracija sa stvarnim prevoznikom, ugradnja u autobus i trajno napajanje iz električne instalacije;</li>
+  <li>namjenski GNSS/LTE tracker, dok telefon ne prođe demonstraciju i mentor ne odobri nabavku.</li>
+</ul>
+<div class="callout">
+  <p>Mobilni browser nije izvor pozadinske lokacije dok je ekran zaključan. Praćenje ide preko Traccar Clienta, koji drži vidljivu lokacijsku uslugu, ili preko simulatora. Početak i kraj praćenja vezani su za aktivnu dodijeljenu vožnju.</p>
+</div>
+
+<h1 id="s5">5. Scenariji rada</h1>
+<h2>5.1 Dispečer složi dan</h2>
+<p>Na liniji A, smjer Centar–Prigrad, planirani su polasci u 08:00 i 09:00. Dispečer unese vremena po stajalištima, prvom polasku dodijeli autobus DEMO-01 i vozača 1. Pokušaj da isti autobus ili isti vozač dobije drugi polazak koji se vremenski siječe biva odbijen i ništa se ne snimi. Dodjela koja samo dodiruje granicu, na primjer kraj u 08:40 i sljedeći početak u 08:40, prolazi.</p>
+<h2>5.2 Vozač krene i ne gleda ekran</h2>
+<p>Vozač se prijavi, vidi današnje dodijeljene polaske, pritisne „Počni vožnju“ i ostavi telefon. Dalje mjerenje šalje Traccar Client. Ekran aplikacije nije potreban tokom vožnje. Na kraju pritisne „Završi“, ili dispečer zatvori vožnju ako je telefon ostao u aktivnom stanju.</p>
+<h2>5.3 Putnik gleda red i kartu</h2>
+<p>Putnik na telefonu izabere liniju ili stajalište i datum. Vidi planirana vremena. Ako je autobus u aktivnoj vožnji i posljednje mjerenje je mlađe od 90 sekundi, na karti vidi oznaku linije i vrijeme mjerenja. Ako autobus nije aktivan, ili je mjerenje starije, vidi planirani red i rečenicu da svježe lokacije nema. Ime vozača se ne prikazuje.</p>
+<h2>5.4 Primjer preklopa</h2>
+<table>
+  <thead><tr><th>Polazak</th><th>Interval</th><th>Autobus</th><th>Vozač</th><th>Ishod</th></tr></thead>
+  <tbody>
+    <tr><td>P1</td><td>08:00–08:40</td><td>DEMO-01</td><td>Vozač 1</td><td>snimljen</td></tr>
+    <tr><td>P2</td><td>08:20–09:00</td><td>DEMO-01</td><td>Vozač 2</td><td>odbijen, isti autobus</td></tr>
+    <tr><td>P3</td><td>08:20–09:00</td><td>DEMO-02</td><td>Vozač 1</td><td>odbijen, isti vozač</td></tr>
+    <tr><td>P4</td><td>08:40–09:20</td><td>DEMO-01</td><td>Vozač 2</td><td>snimljen, granica se dodiruje</td></tr>
+    <tr><td>P5</td><td>09:00–09:40</td><td>DEMO-02</td><td>Vozač 2</td><td>snimljen</td></tr>
+  </tbody>
+</table>
+
+<h1 id="s6">6. Funkcionalni zahtjevi</h1>
+<h2>6.1 Dispečerski panel</h2>
+<ul>
+  <li>Unos i izmjena autobusa, vozača, linija, smjerova i stajališta. Stajalište ima naziv, šifru i koordinate. Na smjeru ima redni broj.</li>
+  <li>Planirani polazak: smjer, datum, početak, kraj i planirano vrijeme na svakom stajalištu tog smjera.</li>
+  <li>Dodjela tačno jednog autobusa i jednog vozača. Provjera dnevnog rasporeda prije snimanja.</li>
+  <li>Pregled dana: ko vozi, kojim autobusom, u kom je statusu vožnja, koliko je kašnjenje pri polasku.</li>
+  <li>Pregled jedne realizovane vožnje i CSV za izabrani datum.</li>
+  <li>Karta stajališta i karta aktivnih autobusa, s vremenom posljednjeg mjerenja.</li>
+</ul>
+<h2>6.2 Vozački dio</h2>
+<ul>
+  <li>Prijava i lista vlastitih dodijeljenih polazaka.</li>
+  <li>Potvrda početka i završetka samo za polazak koji je njemu dodijeljen i koji još nije završen.</li>
+  <li>Nakon početka ekran može ostati zaključan. Lokaciju šalje Traccar Client, ne stranica u browseru.</li>
+</ul>
+<h2>6.3 Putnički dio</h2>
+<ul>
+  <li>Javna, responzivna stranica. Izbor linije ili stajališta i datuma.</li>
+  <li>Planirani polasci koji nisu otkazani, s vremenima po stajalištima.</li>
+  <li>Karta aktivnih autobusa: oznaka linije, šifra autobusa, vrijeme posljednjeg mjerenja.</li>
+  <li>Tačka iz simulatora nosi vidljivu oznaku da je demonstracijska.</li>
+  <li>Ime vozača se ne renderuje ni u HTML-u ni u JSON-u javnog API-ja.</li>
+</ul>
+<h2>6.4 Kašnjenje</h2>
+<p>Pri početku vožnje sistem upiše <span class="mono">departure_delay_seconds = started_at − planned_start</span>, u sekundama, sa znakom. Pozitivan broj na ekranu i u CSV-u nosi natpis „Kašnjenje pri polasku“. Negativan broj znači raniji polazak. Nula znači polazak na vrijeme. Taj broj se ne pretvara u očekivano kašnjenje na Mostu ili u Prigradu.</p>
+
+<h1 id="s7">7. Poslovna pravila</h1>
+<table>
+  <thead><tr><th>ID</th><th>Pravilo</th></tr></thead>
+  <tbody>
+    <tr><td>R1</td><td>Jedna organizacija. Nema tabele prevoznika. Svi šifrarnici pripadaju tom jednom prototipu.</td></tr>
+    <tr><td>R2</td><td>Polazak ima najviše jednu dodjelu. Dodjela veže tačno jedan autobus i tačno jednog vozača.</td></tr>
+    <tr><td>R3</td><td>Interval je poluotvoren: [planirani početak, planirani kraj). Dva intervala se sijeku ako je početak jednog strogo prije kraja drugog i obrnuto.</td></tr>
+    <tr><td>R4</td><td>Isti autobus ne dobija dva polaska čiji se intervali sijeku, dok polazak i vožnja nisu otkazani.</td></tr>
+    <tr><td>R5</td><td>Isto pravilo vrijedi za vozača.</td></tr>
+    <tr><td>R6</td><td>Autobus ne može imati dvije vožnje u statusu active. Ni vozač. Ovo hvata prekoračenje preko planiranog kraja.</td></tr>
+    <tr><td>R7</td><td>Vozač čita i pokreće samo polaske na kojima je on dodijeljen.</td></tr>
+    <tr><td>R8</td><td>GPS tačka se veže uz aktivnu vožnju autobusa na koji je uređaj vezan. Uređaj bez autobusa dobija odbijenicu.</td></tr>
+    <tr><td>R9</td><td>Javni DTO nema ime, telefon ni e-poštu vozača.</td></tr>
+    <tr><td>R10</td><td>Vožnja koja nije active ne daje marker na javnoj karti. Završetak odmah skida autobus.</td></tr>
+    <tr><td>R11</td><td>Mjerenje starije od 90 sekundi ne crta se kao živa pozicija. Stranica pokazuje planirani red i poruku da svježe lokacije nema.</td></tr>
+    <tr><td>R12</td><td>Kad mjerenje izostane, sistem ne računa koordinatu iz prethodne tačke, brzine ni reda vožnje.</td></tr>
+    <tr><td>R13</td><td>Kašnjenje je samo odstupanje početka, pravilo iz tačke 6.4.</td></tr>
+    <tr><td>R14</td><td>Isti uređaj i isti <span class="mono">recorded_at</span> ne prave drugi red. Drugi paket se prihvata kao već viđen.</td></tr>
+    <tr><td>R15</td><td>Karta crta unesene tačke stajališta. Geometrija ceste nije obavezna.</td></tr>
+    <tr><td>R16</td><td>Otkazivanje je dozvoljeno dok vožnja nije počela. Aktivnu vožnju dispečer zatvara kao završenu, ne kao da nije ni postojala.</td></tr>
+    <tr><td>R17</td><td>Tačka s izvorom simulator nosi oznaku „demonstracijska lokacija“ i na dispečerskoj i na javnoj karti.</td></tr>
+    <tr><td>R18</td><td>Javne rute i GPS prijem imaju ograničenje broja zahtjeva.</td></tr>
+  </tbody>
+</table>
+<p>Provjera preklopa ide u jednoj transakciji. Servis zaključa red autobusa i red vozača, pročita postojeće dodjele i tek onda upiše novu. Otkazani polazak i otkazana vožnja ne zauzimaju interval. Baza dodatno drži jedinstvenost dodjele i vožnje po polasku, redoslijeda stajališta i para uređaj–vrijeme mjerenja. Isključujuće ograničenje preko dvije tabele PostgreSQL ne izražava čisto, zato je transakcija izvor istine za R4 i R5, a testovi je drže.</p>
+<pre>postoji druga dodjela gdje
+  polazak nije otkazan
+  i vožnja nije otkazana
+  i (isti autobus ili isti vozač)
+  i planned_start &lt; novi_kraj
+  i novi_pocetak &lt; planned_end</pre>
+
+<h1 id="s8">8. Sigurnost, pouzdanost i podaci</h1>
+<h2>8.1 Pristup</h2>
+<ul>
+  <li>HTTPS na svakom okruženju koje nije lokalni računar. Lokalni razvoj smije ići preko HTTP na localhost.</li>
+  <li>Lozinke se čuvaju kao bcrypt hash. Sesija je potpisani JWT u httpOnly kolačiću, SameSite=Lax, trajanje 12 sati radi demonstracije. U produkcijskom profilu kolačić ima oznaku Secure.</li>
+  <li>Token uređaja se prikazuje jednom, u bazi stoji SHA-256 hash.</li>
+  <li>CORS dozvoljava samo porijeklo web aplikacije iz konfiguracije.</li>
+  <li>Helmet postavlja uobičajena sigurnosna zaglavlja. Validacija odbija tijelo koje nema očekivani oblik.</li>
+</ul>
+<h2>8.2 GPS prijem</h2>
+<ul>
+  <li>Geografska širina je u rasponu od −90 do 90, dužina od −180 do 180.</li>
+  <li><span class="mono">recorded_at</span> ne smije biti više od 120 sekundi u budućnosti.</li>
+  <li>Dupli paket vraća uspjeh bez drugog reda, da telefon ne pokušava beskonačno.</li>
+  <li>Prekid mreže rješava klijent ponovnim slanjem. Server ostaje idempotentan.</li>
+  <li>Nedostupnost GPS-a znači da paket ne stiže. Nema zamjenske tačke.</li>
+  <li>Javna karta: najviše 60 zahtjeva u minuti po IP adresi. Prijem: najviše 120 u minuti po uređaju. Prijava: najviše 10 u minuti po IP adresi.</li>
+</ul>
+<h2>8.3 Čuvanje podataka</h2>
+<p>Ovo je nacrt za dogovor s mentorom, ne pravni zaključak. Dok su podaci demonstracijski i izmišljeni, smiju se brisati zajedno s bazom. Ako se ikad pojavi stvarni vozač ili stvarna vožnja, prije prikupljanja treba usaglasiti pravni osnov.</p>
+<ul>
+  <li>Sirove GPS tačke: prijedlog čuvanja 30 dana, zatim brisanje.</li>
+  <li>Sažetak vožnje (početak, kraj, kašnjenje pri polasku, autobus, vozač) ostaje za izvještaj prakse.</li>
+  <li>Javni kanal nikad ne dobija identitet vozača.</li>
+  <li>Repozitorij nema <span class="mono">.env</span>, JWT tajnu ni pravi token. U repozitoriju je <span class="mono">.env.example</span> s placeholderom <span class="mono">change-me</span>.</li>
+</ul>
+<p>Demonstracijske lozinke u seedu su javne lozinke vježbe, namjerno slabe i označene. Nisu tajna produkcije. Predložene vrijednosti: <span class="mono">dispecer@demo.local</span> / <span class="mono">demo-dispecer</span>, <span class="mono">vozac1@demo.local</span> i <span class="mono">vozac2@demo.local</span> / <span class="mono">demo-vozac</span>.</p>
+<h2>8.4 Karta</h2>
+<p>Svaka karta prikazuje atribuciju „© OpenStreetMap contributors“ i vodi na osm.org/copyright. Javni tile server OpenStreetMapa služi samo za rijetku demonstraciju. Produkcijski promet tražio bi vlastiti ili ugovoreni tile poslužitelj. Pravila: https://operations.osmfoundation.org/policies/tiles/</p>
+
+<h1 id="s9">9. Tehnološki stack</h1>
+<p>Zadatak dopušta Laravel ili Node.js, PostgreSQL i Leaflet. Za ovaj prototip fiksiran je Node.js.</p>
+<table>
+  <thead><tr><th>Sloj</th><th>Izbor</th><th>Uloga u prototipu</th></tr></thead>
+  <tbody>
+    <tr><td>Izvršno okruženje</td><td>Node.js 22 LTS ili noviji, TypeScript</td><td>API, simulator i web dijele jezik</td></tr>
+    <tr><td>API</td><td>NestJS</td><td>Moduli, guardovi za uloge, validacija tijela zahtjeva</td></tr>
+    <tr><td>Baza</td><td>PostgreSQL 16, Prisma</td><td>Migracije, šema, seed</td></tr>
+    <tr><td>Web</td><td>React, Vite, Tailwind, React Router</td><td>Dispečer, vozač i putnička stranica</td></tr>
+    <tr><td>Karta</td><td>Leaflet, OpenStreetMap</td><td>Stajališta i aktivni autobusi</td></tr>
+    <tr><td>GPS</td><td>Traccar Client, OsmAnd protokol</td><td>Telefon s vidljivom lokacijskom uslugom</td></tr>
+    <tr><td>Simulator</td><td>Node skripta <span class="mono">npm run simulate</span></td><td>Tačke duž stajališta, izvor simulator</td></tr>
+    <tr><td>Test</td><td>Vitest, Supertest</td><td>Matrica prihvatanja na API-ju</td></tr>
+    <tr><td>Lokalna baza</td><td>Docker Compose</td><td>Samo PostgreSQL</td></tr>
+  </tbody>
+</table>
+<p>NestJS je odabran jer moduli odgovaraju dijelovima sistema (nalozi, vozni park, mreža, plan, praćenje, javni pregled), guard odgovara ulozi, a pipe validaciji. Student i dalje može objasniti put zahtjeva: ruta, guard, servis, Prisma, odgovor. React pokriva tri različita interfejsa u jednoj aplikaciji. PostgreSQL drži jedinstvenost i transakciju preklopa. Leaflet crta tačke koje je dispečer unio.</p>
+<p>Laravel ostaje dopuštena alternativa iz zadatka. Ovaj plan je ne koristi, da sati i taskovi ostanu jednoznačni.</p>
+<h2>9.1 Oblik repozitorija</h2>
+<pre>busconnect/
+  apps/api/src/
+    auth/  fleet/  network/  planning/  tracking/  public/  reports/
+  apps/web/src/
+    pages/dispecer/  pages/vozac/  pages/javno/
+  prisma/schema.prisma
+  prisma/seed.ts
+  docker-compose.yml
+  .env.example
+  README.md</pre>
+<h2>9.2 Licence i alati</h2>
+<p>NestJS, React i Vite su pod MIT licencom, Prisma pod Apache 2.0, Leaflet pod BSD-2, PostgreSQL pod vlastitom licencom, podaci OpenStreetMapa pod ODbL. Student prije predaje provjeri da u repozitorij nema zavisnost s nespojivom licencom. AI alati su dozvoljeni. Predani kod student mora razumjeti, provjeriti i moći objasniti, uključujući tuđe biblioteke koje poziva.</p>
+
+<h1 id="s10">10. Arhitektura</h1>
+<p class="caption">Slika 1. Kontekst sistema. Web šalje JSON i drži sesiju u kolačiću. Telefon šalje OsmAnd. Simulator šalje JSON. API piše u PostgreSQL.</p>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 250" width="100%" role="img">
+  <defs>
+    <marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#16303a"/>
+    </marker>
+  </defs>
+  <rect x="20" y="18" width="230" height="58" fill="#fff" stroke="#16303a" stroke-width="1.4"/>
+  <text x="135" y="40" text-anchor="middle" font-family="Calibri, Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#16303a">React SPA</text>
+  <text x="135" y="60" text-anchor="middle" font-family="Calibri, Segoe UI, sans-serif" font-size="13" fill="#5c6b73">dispečer, vozač, putnik</text>
+  <rect x="20" y="100" width="230" height="52" fill="#fff" stroke="#16303a" stroke-width="1.4"/>
+  <text x="135" y="122" text-anchor="middle" font-family="Calibri, Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#16303a">Traccar Client</text>
+  <text x="135" y="140" text-anchor="middle" font-family="Calibri, Segoe UI, sans-serif" font-size="13" fill="#5c6b73">telefon, OsmAnd, 15–30 s</text>
+  <rect x="20" y="172" width="230" height="52" fill="#fff" stroke="#16303a" stroke-width="1.4"/>
+  <text x="135" y="194" text-anchor="middle" font-family="Calibri, Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#16303a">Simulator</text>
+  <text x="135" y="212" text-anchor="middle" font-family="Calibri, Segoe UI, sans-serif" font-size="13" fill="#5c6b73">izvor simulator, oznaka na karti</text>
+  <rect x="390" y="78" width="220" height="96" fill="#16303a"/>
+  <text x="500" y="118" text-anchor="middle" font-family="Calibri, Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#fff">NestJS API</text>
+  <text x="500" y="142" text-anchor="middle" font-family="Calibri, Segoe UI, sans-serif" font-size="13" fill="#f4f1ea">TypeScript moduli</text>
+  <rect x="740" y="90" width="210" height="72" fill="#fff" stroke="#16303a" stroke-width="1.4"/>
+  <text x="845" y="120" text-anchor="middle" font-family="Calibri, Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#16303a">PostgreSQL</text>
+  <text x="845" y="140" text-anchor="middle" font-family="Calibri, Segoe UI, sans-serif" font-size="13" fill="#5c6b73">Prisma, UTC</text>
+  <line x1="250" y1="47" x2="388" y2="100" stroke="#16303a" stroke-width="1.3" marker-end="url(#arr)"/>
+  <line x1="250" y1="126" x2="388" y2="126" stroke="#16303a" stroke-width="1.3" marker-end="url(#arr)"/>
+  <line x1="250" y1="198" x2="388" y2="150" stroke="#16303a" stroke-width="1.3" marker-end="url(#arr)"/>
+  <line x1="610" y1="126" x2="738" y2="126" stroke="#16303a" stroke-width="1.3" marker-end="url(#arr)"/>
+  <text x="268" y="108" font-family="Calibri, Segoe UI, sans-serif" font-size="12" fill="#8d4e16">OsmAnd</text>
+  <text x="648" y="108" font-family="Calibri, Segoe UI, sans-serif" font-size="12" fill="#8d4e16">SQL</text>
+</svg>
+<h2>10.1 Tok jednog polaska</h2>
+<ol>
+  <li>Dispečer unese liniju, smjer, stajališta i redoslijed.</li>
+  <li>Otvori polazak za lokalni datum u zoni Europe/Sarajevo, unese početak, kraj i vremena po stajalištima.</li>
+  <li>Dodijeli autobus i vozača. Ako R4 ili R5 padnu, odgovor je 409 i baza ostaje netaknuta. Ako prođu, nastaje dodjela i vožnja u statusu scheduled.</li>
+  <li>Vozač potvrdi početak. Status postaje active, upisuje se <span class="mono">started_at</span> i kašnjenje pri polasku.</li>
+  <li>Traccar Client svakih 15–30 sekundi pošalje mjerenje. API nađe uređaj, aktivnu vožnju njegovog autobusa i upiše tačku.</li>
+  <li>Javna stranica povlači aktivne autobuse. Dispečer vidi isti skup, plus identitet vozača.</li>
+  <li>Završetak postavlja status completed. Javni upit za kartu više ne vraća taj autobus. Kašnjenje ostaje u CSV-u.</li>
+</ol>
+<h2>10.2 Vrijeme</h2>
+<p>Sva vremena u bazi su <span class="mono">timestamptz</span> i čuvaju se u UTC. Ekran i CSV prikazuju Europe/Sarajevo. <span class="mono">service_date</span> je lokalni datum dana i služi za dnevni raspored. Preklop poredi apsolutne trenutke, ne tekstualni sat.</p>
+
+<h1 id="s11">11. Model podataka</h1>
+<p>Trinaest tabela. Vozač je profil 1:1 uz nalog, jer vozač ima šifru i telefon, a dispečer nema. Organizacija nije tabela: prototip je jedan prevoznik (R1). <span class="mono">positions.bus_id</span> se upisuje iz aktivne vožnje u istom insertu kao <span class="mono">trip_id</span>, da javna karta čita posljednju tačku po autobusu bez dodatnog spajanja i da trag ostane čitljiv. Klijent ne šalje bus_id.</p>
+<p>Dijagram na sljedećoj stranici crta identitet, mrežu i plan. Strani ključevi koji spajaju te grupe navedeni su u okviru na dijagramu i u tabeli ispod. Puna lista kolona je u rječniku.</p>
+<table>
+  <thead><tr><th>Od</th><th>Ka</th><th>Kardinalnost</th><th>Smisao</th></tr></thead>
+  <tbody>
+    <tr><td>users</td><td>drivers</td><td>1 : 0..1</td><td>Nalog vozača. Dispečer nema profil.</td></tr>
+    <tr><td>users</td><td>assignments</td><td>1 : N</td><td><span class="mono">assigned_by</span>, ko je dodijelio.</td></tr>
+    <tr><td>drivers</td><td>assignments</td><td>1 : N</td><td>Vozač na polasku.</td></tr>
+    <tr><td>buses</td><td>assignments</td><td>1 : N</td><td>Vozilo na polasku.</td></tr>
+    <tr><td>buses</td><td>devices</td><td>1 : N</td><td>Uređaj ručno vezan na autobus. Smije biti nevezan dok se ne koristi.</td></tr>
+    <tr><td>lines</td><td>directions</td><td>1 : N</td><td>Smjerovi linije, obično dva.</td></tr>
+    <tr><td>directions</td><td>direction_stops</td><td>1 : N</td><td>Redoslijed stajališta.</td></tr>
+    <tr><td>stops</td><td>direction_stops</td><td>1 : N</td><td>Isto stajalište smije biti na više smjerova.</td></tr>
+    <tr><td>directions</td><td>planned_departures</td><td>1 : N</td><td>Polasci tog smjera.</td></tr>
+    <tr><td>planned_departures</td><td>planned_stop_times</td><td>1 : N</td><td>Planirano vrijeme po stajalištu.</td></tr>
+    <tr><td>direction_stops</td><td>planned_stop_times</td><td>1 : N</td><td>Na koje stajalište se vrijeme odnosi.</td></tr>
+    <tr><td>planned_departures</td><td>assignments</td><td>1 : 0..1</td><td>Jedna dodjela.</td></tr>
+    <tr><td>planned_departures</td><td>trips</td><td>1 : 0..1</td><td>Jedna realizacija. Nastaje zajedno s dodjelom.</td></tr>
+    <tr><td>trips</td><td>positions</td><td>1 : N</td><td>Mjerenja tokom vožnje.</td></tr>
+    <tr><td>devices</td><td>positions</td><td>1 : N</td><td>Koji je uređaj poslao tačku. Obavezno.</td></tr>
+    <tr><td>buses</td><td>positions</td><td>1 : N</td><td>Autobus iz aktivne vožnje, upisan uz tačku.</td></tr>
+  </tbody>
+</table>
+
+<section class="er-sheet" id="er">
+  <p class="caption">Slika 2. ER dijagram prototipa. PK je primarni ključ, FK strani ključ, UK jedinstvena kolona. Brojevi uz liniju su kardinalnost.</p>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1340 820">
+    <style>
+      .en { font-family: Calibri, "Segoe UI", sans-serif; font-size: 15px; font-weight: 700; fill: #fff; }
+      .pk { font-family: Calibri, "Segoe UI", sans-serif; font-size: 13px; font-weight: 700; fill: #14242c; }
+      .fk { font-family: Calibri, "Segoe UI", sans-serif; font-size: 13px; font-weight: 700; fill: #8d4e16; }
+      .at { font-family: Calibri, "Segoe UI", sans-serif; font-size: 13px; fill: #14242c; }
+      .rel { font-family: Calibri, "Segoe UI", sans-serif; font-size: 11px; font-weight: 700; fill: #16303a; }
+      .nt { font-family: Calibri, "Segoe UI", sans-serif; font-size: 13px; fill: #14242c; }
+      .nh { font-family: Calibri, "Segoe UI", sans-serif; font-size: 14px; font-weight: 700; fill: #16303a; }
+    </style>
+    <!-- row 1 -->
+    <g transform="translate(20,8)">
+      <rect width="300" height="168" fill="#fff" stroke="#16303a" stroke-width="1.4"/>
+      <rect width="300" height="28" fill="#16303a"/>
+      <text class="en" x="12" y="19">users</text>
+      <text class="pk" x="12" y="50">PK  id</text>
+      <text class="at" x="12" y="70">name</text>
+      <text class="at" x="12" y="90">UK  email</text>
+      <text class="at" x="12" y="110">password_hash</text>
+      <text class="at" x="12" y="130">role</text>
+      <text class="at" x="12" y="150">active</text>
+    </g>
+    <g transform="translate(352,8)">
+      <rect width="300" height="168" fill="#fff" stroke="#16303a" stroke-width="1.4"/>
+      <rect width="300" height="28" fill="#16303a"/>
+      <text class="en" x="12" y="19">drivers</text>
+      <text class="pk" x="12" y="50">PK  id</text>
+      <text class="fk" x="12" y="70">FK  user_id  UK</text>
+      <text class="at" x="12" y="90">UK  code</text>
+      <text class="at" x="12" y="110">phone</text>
+      <text class="at" x="12" y="130">active</text>
+    </g>
+    <g transform="translate(684,8)">
+      <rect width="300" height="168" fill="#fff" stroke="#16303a" stroke-width="1.4"/>
+      <rect width="300" height="28" fill="#16303a"/>
+      <text class="en" x="12" y="19">buses</text>
+      <text class="pk" x="12" y="50">PK  id</text>
+      <text class="at" x="12" y="70">UK  code</text>
+      <text class="at" x="12" y="90">UK  plate</text>
+      <text class="at" x="12" y="110">capacity</text>
+      <text class="at" x="12" y="130">active</text>
+    </g>
+    <g transform="translate(1016,8)">
+      <rect width="300" height="168" fill="#fff" stroke="#16303a" stroke-width="1.4"/>
+      <rect width="300" height="28" fill="#16303a"/>
+      <text class="en" x="12" y="19">devices</text>
+      <text class="pk" x="12" y="50">PK  id</text>
+      <text class="at" x="12" y="70">name</text>
+      <text class="fk" x="12" y="90">FK  bus_id</text>
+      <text class="at" x="12" y="110">token_hash</text>
+      <text class="at" x="12" y="130">active</text>
+      <text class="at" x="12" y="150">last_seen_at</text>
+    </g>
+    <line x1="320" y1="92" x2="352" y2="92" stroke="#16303a" stroke-width="1.3"/>
+    <text class="rel" x="326" y="78">1</text>
+    <text class="rel" x="323" y="110">0..1</text>
+    <line x1="984" y1="92" x2="1016" y2="92" stroke="#16303a" stroke-width="1.3"/>
+    <text class="rel" x="988" y="78">1</text>
+    <text class="rel" x="996" y="108">N</text>
+    <!-- row 2 -->
+    <g transform="translate(20,200)">
+      <rect width="300" height="168" fill="#fff" stroke="#16303a" stroke-width="1.4"/>
+      <rect width="300" height="28" fill="#16303a"/>
+      <text class="en" x="12" y="19">lines</text>
+      <text class="pk" x="12" y="50">PK  id</text>
+      <text class="at" x="12" y="70">UK  code</text>
+      <text class="at" x="12" y="90">name</text>
+      <text class="at" x="12" y="110">active</text>
+    </g>
+    <g transform="translate(352,200)">
+      <rect width="300" height="168" fill="#fff" stroke="#16303a" stroke-width="1.4"/>
+      <rect width="300" height="28" fill="#16303a"/>
+      <text class="en" x="12" y="19">directions</text>
+      <text class="pk" x="12" y="50">PK  id</text>
+      <text class="fk" x="12" y="70">FK  line_id</text>
+      <text class="at" x="12" y="90">name</text>
+      <text class="at" x="12" y="110">active</text>
+    </g>
+    <g transform="translate(684,200)">
+      <rect width="300" height="168" fill="#fff" stroke="#16303a" stroke-width="1.4"/>
+      <rect width="300" height="28" fill="#16303a"/>
+      <text class="en" x="12" y="19">direction_stops</text>
+      <text class="pk" x="12" y="50">PK  id</text>
+      <text class="fk" x="12" y="70">FK  direction_id</text>
+      <text class="fk" x="12" y="90">FK  stop_id</text>
+      <text class="at" x="12" y="110">sequence</text>
+    </g>
+    <g transform="translate(1016,200)">
+      <rect width="300" height="168" fill="#fff" stroke="#16303a" stroke-width="1.4"/>
+      <rect width="300" height="28" fill="#16303a"/>
+      <text class="en" x="12" y="19">stops</text>
+      <text class="pk" x="12" y="50">PK  id</text>
+      <text class="at" x="12" y="70">UK  code</text>
+      <text class="at" x="12" y="90">name</text>
+      <text class="at" x="12" y="110">latitude</text>
+      <text class="at" x="12" y="130">longitude</text>
+    </g>
+    <line x1="320" y1="284" x2="352" y2="284" stroke="#16303a" stroke-width="1.3"/>
+    <text class="rel" x="324" y="270">1</text>
+    <text class="rel" x="332" y="300">N</text>
+    <line x1="652" y1="284" x2="684" y2="284" stroke="#16303a" stroke-width="1.3"/>
+    <text class="rel" x="656" y="270">1</text>
+    <text class="rel" x="664" y="300">N</text>
+    <line x1="984" y1="284" x2="1016" y2="284" stroke="#16303a" stroke-width="1.3"/>
+    <text class="rel" x="988" y="270">N</text>
+    <text class="rel" x="1000" y="300">1</text>
+    <!-- row 3 -->
+    <g transform="translate(20,400)">
+      <rect width="300" height="168" fill="#fff" stroke="#16303a" stroke-width="1.4"/>
+      <rect width="300" height="28" fill="#16303a"/>
+      <text class="en" x="12" y="19">planned_departures</text>
+      <text class="pk" x="12" y="50">PK  id</text>
+      <text class="fk" x="12" y="70">FK  direction_id</text>
+      <text class="at" x="12" y="90">service_date</text>
+      <text class="at" x="12" y="110">planned_start</text>
+      <text class="at" x="12" y="130">planned_end</text>
+      <text class="at" x="12" y="150">status</text>
+    </g>
+    <g transform="translate(352,400)">
+      <rect width="300" height="168" fill="#fff" stroke="#16303a" stroke-width="1.4"/>
+      <rect width="300" height="28" fill="#16303a"/>
+      <text class="en" x="12" y="19">planned_stop_times</text>
+      <text class="pk" x="12" y="50">PK  id</text>
+      <text class="fk" x="12" y="70">FK  planned_departure_id</text>
+      <text class="fk" x="12" y="90">FK  direction_stop_id</text>
+      <text class="at" x="12" y="110">planned_time</text>
+    </g>
+    <g transform="translate(684,400)">
+      <rect width="632" height="168" fill="#f7f4ee" stroke="#e0d3c4" stroke-width="1.2"/>
+      <text class="nh" x="14" y="24">Strani ključevi između grupa</text>
+      <text class="nt" x="14" y="48">assignments.driver_id → drivers.id</text>
+      <text class="nt" x="14" y="66">assignments.bus_id → buses.id</text>
+      <text class="nt" x="14" y="84">assignments.assigned_by → users.id</text>
+      <text class="nt" x="14" y="102">planned_departures.direction_id → directions.id</text>
+      <text class="nt" x="14" y="120">planned_stop_times.direction_stop_id → direction_stops.id</text>
+      <text class="nt" x="14" y="138">positions.bus_id → buses.id</text>
+      <text class="nt" x="14" y="156">positions.device_id → devices.id</text>
+    </g>
+    <line x1="320" y1="484" x2="352" y2="484" stroke="#16303a" stroke-width="1.3"/>
+    <text class="rel" x="324" y="470">1</text>
+    <text class="rel" x="332" y="500">N</text>
+    <!-- row 4 -->
+    <g transform="translate(20,640)">
+      <rect width="300" height="168" fill="#fff" stroke="#16303a" stroke-width="1.4"/>
+      <rect width="300" height="28" fill="#16303a"/>
+      <text class="en" x="12" y="19">assignments</text>
+      <text class="pk" x="12" y="50">PK  id</text>
+      <text class="fk" x="12" y="70">FK  planned_departure_id  UK</text>
+      <text class="fk" x="12" y="90">FK  bus_id</text>
+      <text class="fk" x="12" y="110">FK  driver_id</text>
+      <text class="fk" x="12" y="130">FK  assigned_by</text>
+      <text class="at" x="12" y="150">assigned_at</text>
+    </g>
+    <g transform="translate(352,640)">
+      <rect width="300" height="168" fill="#fff" stroke="#16303a" stroke-width="1.4"/>
+      <rect width="300" height="28" fill="#16303a"/>
+      <text class="en" x="12" y="19">trips</text>
+      <text class="pk" x="12" y="50">PK  id</text>
+      <text class="fk" x="12" y="70">FK  planned_departure_id  UK</text>
+      <text class="at" x="12" y="90">status</text>
+      <text class="at" x="12" y="110">started_at</text>
+      <text class="at" x="12" y="130">ended_at</text>
+      <text class="at" x="12" y="150">departure_delay_seconds</text>
+    </g>
+    <g transform="translate(684,640)">
+      <rect width="300" height="168" fill="#fff" stroke="#16303a" stroke-width="1.4"/>
+      <rect width="300" height="28" fill="#16303a"/>
+      <text class="en" x="12" y="19">positions</text>
+      <text class="pk" x="12" y="50">PK  id</text>
+      <text class="fk" x="12" y="70">FK  trip_id</text>
+      <text class="fk" x="12" y="90">FK  bus_id</text>
+      <text class="fk" x="12" y="110">FK  device_id</text>
+      <text class="at" x="12" y="130">recorded_at</text>
+      <text class="at" x="12" y="150">source</text>
+    </g>
+    <g transform="translate(1016,640)">
+      <rect width="300" height="168" fill="#f7f4ee" stroke="#e0d3c4" stroke-width="1.2"/>
+      <text class="nh" x="14" y="24">Oznake</text>
+      <text class="nt" x="14" y="50"><tspan font-weight="700">1</tspan><tspan dx="12">tačno jedan</tspan></text>
+      <text class="nt" x="14" y="70"><tspan font-weight="700">0..1</tspan><tspan dx="12">nula ili jedan</tspan></text>
+      <text class="nt" x="14" y="90"><tspan font-weight="700">N</tspan><tspan dx="12">nula ili više</tspan></text>
+      <text class="nt" x="14" y="114"><tspan font-weight="700">PK</tspan><tspan dx="12">primarni ključ</tspan></text>
+      <text class="nt" x="14" y="134"><tspan font-weight="700">FK</tspan><tspan dx="12">strani ključ</tspan></text>
+      <text class="nt" x="14" y="154"><tspan font-weight="700">UK</tspan><tspan dx="12">jedinstvena kolona</tspan></text>
+    </g>
+    <line x1="170" y1="568" x2="170" y2="640" stroke="#16303a" stroke-width="1.3"/>
+    <text class="rel" x="176" y="582">1</text>
+    <text class="rel" x="176" y="630">0..1</text>
+    <polyline points="300,568 300,604 502,604 502,640" fill="none" stroke="#16303a" stroke-width="1.3"/>
+    <text class="rel" x="306" y="596">1</text>
+    <text class="rel" x="430" y="596">0..1</text>
+    <line x1="652" y1="724" x2="684" y2="724" stroke="#16303a" stroke-width="1.3"/>
+    <text class="rel" x="654" y="712">1</text>
+    <text class="rel" x="668" y="712">N</text>
+  </svg>
+</section>
+
+<h2>11.1 Jedinstvenost i indeksi</h2>
+<ul>
+  <li><span class="mono">users.email</span>, <span class="mono">drivers.user_id</span>, <span class="mono">drivers.code</span>, <span class="mono">buses.code</span>, <span class="mono">buses.plate</span>, <span class="mono">lines.code</span>, <span class="mono">stops.code</span> su jedinstveni.</li>
+  <li><span class="mono">direction_stops (direction_id, sequence)</span> i <span class="mono">(direction_id, stop_id)</span> su jedinstveni.</li>
+  <li><span class="mono">planned_stop_times (planned_departure_id, direction_stop_id)</span> je jedinstven.</li>
+  <li><span class="mono">assignments.planned_departure_id</span> i <span class="mono">trips.planned_departure_id</span> su jedinstveni.</li>
+  <li><span class="mono">positions (device_id, recorded_at)</span> je jedinstven.</li>
+  <li>Indeks <span class="mono">positions (trip_id, recorded_at)</span> i <span class="mono">positions (bus_id, recorded_at)</span>.</li>
+</ul>
+<h2>11.2 Statusi</h2>
+<table class="dict">
+  <thead><tr><th>Skup</th><th>Vrijednosti</th><th>Značenje</th></tr></thead>
+  <tbody>
+    <tr><td>role</td><td>admin, dispatcher, driver</td><td>Pravo naloga. Putnik nema red.</td></tr>
+    <tr><td>departure status</td><td>scheduled, cancelled</td><td>Otkazan polazak ne ulazi u javni red ni u preklop.</td></tr>
+    <tr><td>trip status</td><td>scheduled, active, completed, cancelled</td><td>Karta čita samo active.</td></tr>
+    <tr><td>position source</td><td>device, simulator</td><td>Simulator je vidljivo označen na karti.</td></tr>
+  </tbody>
+</table>
+
+<h2>11.3 Rječnik</h2>
+<p>Tipovi su PostgreSQL tipovi kakve Prisma mapira. „prazno“ znači da kolona smije biti null.</p>
+
+<h3>users</h3>
+<table class="dict">
+  <thead><tr><th>Kolona</th><th>Tip</th><th>Ograničenje</th><th>Opis</th></tr></thead>
+  <tbody>
+    <tr><td>id</td><td>uuid</td><td>PK</td><td>Identitet naloga.</td></tr>
+    <tr><td>name</td><td>text</td><td></td><td>Ime i prezime za dispečerski ekran.</td></tr>
+    <tr><td>email</td><td>text</td><td>UK</td><td>Prijava.</td></tr>
+    <tr><td>password_hash</td><td>text</td><td></td><td>bcrypt. Nikad se ne vraća u API-ju.</td></tr>
+    <tr><td>role</td><td>enum</td><td></td><td>admin, dispatcher ili driver.</td></tr>
+    <tr><td>active</td><td>boolean</td><td></td><td>Neaktivan nalog se ne može prijaviti.</td></tr>
+    <tr><td>created_at</td><td>timestamptz</td><td></td><td>Trenutak upisa.</td></tr>
+  </tbody>
+</table>
+<h3>drivers</h3>
+<table class="dict">
+  <thead><tr><th>Kolona</th><th>Tip</th><th>Ograničenje</th><th>Opis</th></tr></thead>
+  <tbody>
+    <tr><td>id</td><td>uuid</td><td>PK</td><td>Profil vozača.</td></tr>
+    <tr><td>user_id</td><td>uuid</td><td>FK, UK</td><td>Tačno jedan nalog uloge driver.</td></tr>
+    <tr><td>code</td><td>text</td><td>UK</td><td>Šifra, npr. V-01. Nije javna.</td></tr>
+    <tr><td>phone</td><td>text</td><td>prazno</td><td>Kontakt za dispečera. Nije javan.</td></tr>
+    <tr><td>active</td><td>boolean</td><td></td><td>Neaktivan vozač se ne nudi u dodjeli.</td></tr>
+  </tbody>
+</table>
+<h3>buses</h3>
+<table class="dict">
+  <thead><tr><th>Kolona</th><th>Tip</th><th>Ograničenje</th><th>Opis</th></tr></thead>
+  <tbody>
+    <tr><td>id</td><td>uuid</td><td>PK</td><td></td></tr>
+    <tr><td>code</td><td>text</td><td>UK</td><td>Šifra na karti, npr. DEMO-01.</td></tr>
+    <tr><td>plate</td><td>text</td><td>UK</td><td>Registarska oznaka, demonstracijska.</td></tr>
+    <tr><td>capacity</td><td>int</td><td></td><td>Broj mjesta. Prototip ga ne koristi u pravilima.</td></tr>
+    <tr><td>active</td><td>boolean</td><td></td><td>Neaktivan autobus se ne nudi u dodjeli.</td></tr>
+    <tr><td>notes</td><td>text</td><td>prazno</td><td>Interna napomena.</td></tr>
+  </tbody>
+</table>
+<h3>devices</h3>
+<table class="dict">
+  <thead><tr><th>Kolona</th><th>Tip</th><th>Ograničenje</th><th>Opis</th></tr></thead>
+  <tbody>
+    <tr><td>id</td><td>uuid</td><td>PK</td><td></td></tr>
+    <tr><td>name</td><td>text</td><td></td><td>Npr. PHONE-DEMO ili SIM-DEMO.</td></tr>
+    <tr><td>token_hash</td><td>text</td><td>UK</td><td>SHA-256 tokena. Sirovi token se ne čuva.</td></tr>
+    <tr><td>bus_id</td><td>uuid</td><td>FK, prazno</td><td>Autobus. Prazan uređaj ne smije slati tačke.</td></tr>
+    <tr><td>active</td><td>boolean</td><td></td><td>Isključen uređaj dobija odbijenicu.</td></tr>
+    <tr><td>last_seen_at</td><td>timestamptz</td><td>prazno</td><td>Zadnje primljeno mjerenje.</td></tr>
+  </tbody>
+</table>
+<h3>lines, directions, stops, direction_stops</h3>
+<table class="dict">
+  <thead><tr><th>Tabela.kolona</th><th>Tip</th><th>Ograničenje</th><th>Opis</th></tr></thead>
+  <tbody>
+    <tr><td>lines.code, lines.name</td><td>text</td><td>code UK</td><td>Npr. A, Centar–Prigrad.</td></tr>
+    <tr><td>lines.active</td><td>boolean</td><td></td><td>Neaktivna linija nestaje s javnog spiska.</td></tr>
+    <tr><td>directions.line_id</td><td>uuid</td><td>FK</td><td>Linija kojoj smjer pripada.</td></tr>
+    <tr><td>directions.name</td><td>text</td><td></td><td>Npr. Centar → Prigrad.</td></tr>
+    <tr><td>stops.code, stops.name</td><td>text</td><td>code UK</td><td>Šifra i naziv stajališta.</td></tr>
+    <tr><td>stops.latitude, longitude</td><td>numeric(9,6)</td><td></td><td>Wgs84. Unosi dispečer. Nisu službene koordinate.</td></tr>
+    <tr><td>direction_stops.sequence</td><td>int</td><td>UK s direction_id</td><td>Redni broj od 1 naviše, bez rupa u seedu.</td></tr>
+    <tr><td>direction_stops.stop_id</td><td>uuid</td><td>FK, UK u paru sa smjerom</td><td>Stajalište se na jednom smjeru javlja jednom.</td></tr>
+  </tbody>
+</table>
+<h3>planned_departures i planned_stop_times</h3>
+<table class="dict">
+  <thead><tr><th>Kolona</th><th>Tip</th><th>Ograničenje</th><th>Opis</th></tr></thead>
+  <tbody>
+    <tr><td>direction_id</td><td>uuid</td><td>FK</td><td>Smjer polaska.</td></tr>
+    <tr><td>service_date</td><td>date</td><td></td><td>Lokalni datum u Europe/Sarajevo.</td></tr>
+    <tr><td>planned_start, planned_end</td><td>timestamptz</td><td></td><td>Kraj je strogo poslije početka.</td></tr>
+    <tr><td>status</td><td>enum</td><td></td><td>scheduled ili cancelled.</td></tr>
+    <tr><td>planned_time</td><td>timestamptz</td><td></td><td>Planirani prolazak stajališta. Prvo stajalište jednako je početku.</td></tr>
+  </tbody>
+</table>
+<h3>assignments, trips, positions</h3>
+<table class="dict">
+  <thead><tr><th>Kolona</th><th>Tip</th><th>Ograničenje</th><th>Opis</th></tr></thead>
+  <tbody>
+    <tr><td>assignments.bus_id, driver_id</td><td>uuid</td><td>FK</td><td>Dodijeljeni resursi. Preklop je pravilo R4/R5.</td></tr>
+    <tr><td>assignments.assigned_by</td><td>uuid</td><td>FK → users</td><td>Dispečer koji je snimio dodjelu.</td></tr>
+    <tr><td>assignments.assigned_at</td><td>timestamptz</td><td></td><td>Trenutak snimanja.</td></tr>
+    <tr><td>trips.status</td><td>enum</td><td></td><td>scheduled dok vozač ne pritisne početak.</td></tr>
+    <tr><td>trips.started_at, ended_at</td><td>timestamptz</td><td>prazno</td><td>Prazno dok događaj ne nastupi.</td></tr>
+    <tr><td>trips.departure_delay_seconds</td><td>int</td><td>prazno</td><td>Sa znakom. Vidi tačku 6.4.</td></tr>
+    <tr><td>positions.latitude, longitude</td><td>numeric(9,6)</td><td></td><td>Izmjereni položaj. Ne izmišlja se.</td></tr>
+    <tr><td>positions.accuracy_m, speed_mps, heading</td><td>numeric</td><td>prazno</td><td>Ako ih klijent pošalje. Brzina u m/s.</td></tr>
+    <tr><td>positions.recorded_at</td><td>timestamptz</td><td>UK s device_id</td><td>Vrijeme na uređaju.</td></tr>
+    <tr><td>positions.received_at</td><td>timestamptz</td><td></td><td>Vrijeme na serveru. Prag od 90 s gleda recorded_at.</td></tr>
+    <tr><td>positions.source</td><td>enum</td><td></td><td>device ili simulator.</td></tr>
+  </tbody>
+</table>
+<p>Tabela <span class="mono">positions</span> čuva trag. Kasniji pregled istorije za dispečera je novi ekran nad istim redovima, ne nova vrsta podatka. To je svjesno ostavljeno za proširenje, da prototip ne pravi player prije nego što prijem radi.</p>
+
+<h1 id="s12">12. Ekrani</h1>
+<table>
+  <thead><tr><th>Ekran</th><th>Ko</th><th>Šta se vidi i radi</th></tr></thead>
+  <tbody>
+    <tr><td>Prijava</td><td>dispečer, vozač</td><td>E-pošta i lozinka. Putnik ovdje ne ulazi.</td></tr>
+    <tr><td>Danas</td><td>dispečer</td><td>Polasci izabranog datuma, status, autobus, vozač, kašnjenje pri polasku.</td></tr>
+    <tr><td>Autobusi, vozači, uređaji</td><td>dispečer</td><td>Šifrarnik. Token uređaja se pokaže jednom.</td></tr>
+    <tr><td>Linije i smjerovi</td><td>dispečer</td><td>Redoslijed stajališta, gore/dolje. Karta tačaka.</td></tr>
+    <tr><td>Stajališta</td><td>dispečer</td><td>Naziv, šifra, koordinate, marker na karti.</td></tr>
+    <tr><td>Polazak</td><td>dispečer</td><td>Datum, početak, kraj, vremena po stajalištu, dodjela. Greška preklopa ostaje na formi.</td></tr>
+    <tr><td>Aktivna karta</td><td>dispečer</td><td>Aktivni autobusi, vrijeme mjerenja, oznaka simulatora, vozač.</td></tr>
+    <tr><td>Realizacija</td><td>dispečer</td><td>Jedna vožnja: plan, stvarni početak i kraj, kašnjenje, broj tačaka. Dugme za CSV dana.</td></tr>
+    <tr><td>Moji polasci</td><td>vozač</td><td>Samo dodijeljeni. Dugmad Počni i Završi. Kratka rečenica da ekran tokom vožnje nije potreban.</td></tr>
+    <tr><td>Javna stranica</td><td>putnik</td><td>Linija ili stajalište, datum, red vožnje, karta. Poruka kad lokacije nema. Nema imena vozača.</td></tr>
+  </tbody>
+</table>
+<p>Javna stranica je prvo složena za uski ekran. Dispečerski ekrani su složeni za širinu stola, a na uskom ekranu se tabele prelamaju u čitljive blokove, ne u odsječene kolone.</p>
+
+<h1 id="s13">13. API</h1>
+<p>Prefiks je <span class="mono">/api</span>. Tijela su JSON, osim OsmAnd prijema koji prima i query parametre Traccar Clienta. Greška preklopa je HTTP 409 s kodom <span class="mono">OVERLAP</span> i poljem <span class="mono">resource</span> čija je vrijednost <span class="mono">bus</span> ili <span class="mono">driver</span>. GPS bez aktivne vožnje je 422 <span class="mono">NO_ACTIVE_TRIP</span>. Nevezan uređaj je 422 <span class="mono">DEVICE_UNBOUND</span>. Nevažeće koordinate su 400.</p>
+<table>
+  <thead><tr><th>Metoda i ruta</th><th>Ko</th><th>Svrha</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">POST /api/auth/login</td><td>nalog</td><td>Postavlja httpOnly kolačić.</td></tr>
+    <tr><td class="mono">POST /api/auth/logout</td><td>nalog</td><td>Briše kolačić.</td></tr>
+    <tr><td class="mono">GET /api/auth/me</td><td>nalog</td><td>Ime, uloga. Bez hash-a.</td></tr>
+    <tr><td class="mono">CRUD /api/buses</td><td>dispečer</td><td>Vozni park.</td></tr>
+    <tr><td class="mono">CRUD /api/drivers</td><td>dispečer</td><td>Profil i nalog vozača.</td></tr>
+    <tr><td class="mono">CRUD /api/devices</td><td>dispečer</td><td>Token jednom u odgovoru kreiranja.</td></tr>
+    <tr><td class="mono">CRUD /api/lines</td><td>dispečer</td><td>Linije.</td></tr>
+    <tr><td class="mono">CRUD /api/directions</td><td>dispečer</td><td>Smjerovi linije.</td></tr>
+    <tr><td class="mono">PUT /api/directions/:id/stops</td><td>dispečer</td><td>Cijeli redoslijed odjednom.</td></tr>
+    <tr><td class="mono">CRUD /api/stops</td><td>dispečer</td><td>Stajališta i koordinate.</td></tr>
+    <tr><td class="mono">CRUD /api/departures</td><td>dispečer</td><td>Polazak, vremena, otkazivanje po R16.</td></tr>
+    <tr><td class="mono">POST /api/departures/:id/assignment</td><td>dispečer</td><td>Dodjela. 409 kad ima preklopa.</td></tr>
+    <tr><td class="mono">GET /api/schedule?date=</td><td>dispečer</td><td>Dnevni raspored.</td></tr>
+    <tr><td class="mono">GET /api/reports/trips.csv?date=</td><td>dispečer</td><td>CSV realizacije.</td></tr>
+    <tr><td class="mono">GET /api/driver/departures</td><td>vozač</td><td>Samo vlastiti polasci.</td></tr>
+    <tr><td class="mono">POST /api/driver/trips/:id/start</td><td>vozač</td><td>Početak i obračun kašnjenja.</td></tr>
+    <tr><td class="mono">POST /api/driver/trips/:id/finish</td><td>vozač</td><td>Završetak.</td></tr>
+    <tr><td class="mono">POST /api/departures/:id/force-finish</td><td>dispečer</td><td>Zatvaranje zaglavljene active vožnje.</td></tr>
+    <tr><td class="mono">GET|POST /api/tracking/osmand</td><td>uređaj</td><td>Traccar Client: id, lat, lon, timestamp, speed, bearing, accuracy.</td></tr>
+    <tr><td class="mono">POST /api/tracking/positions</td><td>uređaj</td><td>JSON za simulator, isti upis.</td></tr>
+    <tr><td class="mono">GET /api/public/lines</td><td>javno</td><td>Aktivne linije i smjerovi.</td></tr>
+    <tr><td class="mono">GET /api/public/stops</td><td>javno</td><td>Stajališta za izbor i kartu.</td></tr>
+    <tr><td class="mono">GET /api/public/departures</td><td>javno</td><td>Plan po datumu i liniji ili stajalištu.</td></tr>
+    <tr><td class="mono">GET /api/public/active-buses</td><td>javno</td><td>Samo active. Bez vozača. Staro mjerenje dolazi kao poruka, bez koordinate za marker.</td></tr>
+  </tbody>
+</table>
+<p>CSV kolone: datum, linija, smjer, planirani početak, stvarni početak, stvarni kraj, autobus, vozač, kašnjenje pri polasku u sekundama, broj mjerenja, status, izvor posljednje tačke. Javnog CSV-a nema, jer sadrži vozača.</p>
+<p>OsmAnd upit koji klijent šalje ima oblik <span class="mono">id</span>, <span class="mono">lat</span>, <span class="mono">lon</span>, <span class="mono">timestamp</span>, <span class="mono">speed</span>, <span class="mono">bearing</span>, <span class="mono">accuracy</span>. Parametar <span class="mono">id</span> je token uređaja. Ako spike pokaže da Traccar Client gađa korijen hosta, a ne putanju <span class="mono">/api/tracking/osmand</span>, isti handler se izloži i na korijenu. To je rizik R-A u poglavlju 20 i provjerava se u fazi 1, ne u zadnjoj sedmici.</p>
+
+<h1 id="s14">14. Plan implementacije</h1>
+<p>Faze idu redom. Faza 1 je svjesno prije pune šeme: tačka 7 zadatka traži da se prijem GPS-a provjeri rano. Spike tabele se u fazi 2 prošire migracijom, ne diže se druga baza.</p>
+<p>Četiri međurezultata iz zadatka padaju na ove faze:</p>
+<table>
+  <thead><tr><th>Međurezultat</th><th>Kad</th><th>Dokaz</th></tr></thead>
+  <tbody>
+    <tr><td>Zahtjevi, tehnologija, prijem GPS-a</td><td>kraj faze 1</td><td>Ovaj elaborat plus jedna tačka na Leaflet karti, s telefona ili iz simulatora.</td></tr>
+    <tr><td>Baza, API, prikaz na karti</td><td>kraj faze 4</td><td>Šifrarnici rade, stajališta stoje na karti, migracija se diže iz prazne baze.</td></tr>
+    <tr><td>Poslovne funkcije na testnim podacima</td><td>kraj faze 8</td><td>Dodjela, preklop, vožnja, javni pregled, kašnjenje, CSV.</td></tr>
+    <tr><td>Testovi, dokumentacija, kod, demo</td><td>kraj faze 12</td><td>Izvještaj testova, uputstva, proba jednim telefonom.</td></tr>
+  </tbody>
+</table>
+<table>
+  <thead><tr><th>Faza</th><th>Sadržaj</th><th class="num">Sati</th></tr></thead>
+  <tbody>
+    <tr><td>0</td><td>Repozitorij, Docker za PostgreSQL, prazan NestJS, prazan React, README pokretanja.</td><td class="num">8</td></tr>
+    <tr><td>1</td><td>GPS spike: OsmAnd ruta, jedna tačka, marker. Međurezultat 1.</td><td class="num">10</td></tr>
+    <tr><td>2</td><td>Puna Prisma šema, migracija, seed dvije linije, sedam stajališta, tri autobusa.</td><td class="num">12</td></tr>
+    <tr><td>3</td><td>Prijava, uloge, token uređaja.</td><td class="num">8</td></tr>
+    <tr><td>4</td><td>Dispečerski šifrarnici i stajališta na karti. Međurezultat 2.</td><td class="num">16</td></tr>
+    <tr><td>5</td><td>Polasci, vremena, dodjela, odbijanje preklopa, otkazivanje.</td><td class="num">16</td></tr>
+    <tr><td>6</td><td>Vozač: svoji polasci, početak, kraj. GPS samo uz aktivnu vožnju.</td><td class="num">8</td></tr>
+    <tr><td>7</td><td>Javni pregled, prag 90 s, skidanje s karte, oznaka simulatora.</td><td class="num">12</td></tr>
+    <tr><td>8</td><td>Dnevni raspored, pregled realizacije, CSV, natpis kašnjenja. Međurezultat 3.</td><td class="num">10</td></tr>
+    <tr><td>9</td><td>Ograničenje zahtjeva, dupli paket, nevažeći GPS, CORS i zaglavlja.</td><td class="num">8</td></tr>
+    <tr><td>10</td><td>Testovi matrice prihvatanja i izvještaj.</td><td class="num">12</td></tr>
+    <tr><td>11</td><td>Uputstvo instalacije, uputstva za tri uloge, poznata ograničenja, scenarij dema, šablon dnevnika.</td><td class="num">10</td></tr>
+    <tr><td>12</td><td>Ispravke po mentorovim primjedbama i proba jednim telefonom. Međurezultat 4.</td><td class="num">10</td></tr>
+    <tr class="total"><td></td><td>Ukupno</td><td class="num">140</td></tr>
+  </tbody>
+</table>
+
+<h1 id="s15">15. Taskovi</h1>
+<p>„Gotovo kad“ je uslov da se task smije zatvoriti. Sati unutar faze daju zbir faze.</p>
+<table>
+  <thead><tr><th>ID</th><th>Zadatak</th><th class="num">h</th><th>Zavisi</th><th>Gotovo kad</th></tr></thead>
+  <tbody>
+    <tr><td>T00.1</td><td>Repozitorij, .gitignore, .env.example, Docker Compose za PostgreSQL.</td><td class="num">2</td><td>—</td><td>Baza se diže, u gitu nema tajni.</td></tr>
+    <tr><td>T00.2</td><td>NestJS skelet, TypeScript, GET /api/health.</td><td class="num">3</td><td>T00.1</td><td>Health vraća 200.</td></tr>
+    <tr><td>T00.3</td><td>Vite, React, Tailwind, proxy prema API-ju.</td><td class="num">2</td><td>T00.1</td><td>Web se otvara i zove health.</td></tr>
+    <tr><td>T00.4</td><td>README: instalacija i pokretanje.</td><td class="num">1</td><td>T00.2</td><td>Koraci su ponovljivi na čistom checkoutu.</td></tr>
+    <tr><td>T01.1</td><td>Uska Prisma šema za spike: bus, device, position.</td><td class="num">2</td><td>T00.2</td><td>Migracija prolazi.</td></tr>
+    <tr><td>T01.2</td><td>GET i POST /api/tracking/osmand.</td><td class="num">3</td><td>T01.1</td><td>Ručni zahtjev upisuje tačku.</td></tr>
+    <tr><td>T01.3</td><td>Simulator jedne tačke, source=simulator.</td><td class="num">2</td><td>T01.2</td><td>Skripta upiše red koji se razlikuje od telefona.</td></tr>
+    <tr><td>T01.4</td><td>Leaflet marker posljednje tačke i OSM atribucija.</td><td class="num">3</td><td>T01.2</td><td>Marker stoji na poslatoj koordinati.</td></tr>
+    <tr><td>T02.1</td><td>Puna šema iz poglavlja 11 i migracija.</td><td class="num">5</td><td>T01.1</td><td>Sve tabele i jedinstvenosti postoje.</td></tr>
+    <tr><td>T02.2</td><td>Seed iz poglavlja 22, uključujući polaske 08:00 i 09:00.</td><td class="num">4</td><td>T02.1</td><td>2 linije, 7 stajališta, 3 autobusa, 2 vozača.</td></tr>
+    <tr><td>T02.3</td><td>Oznaka da su podaci demonstracijski, u seedu i na traci u UI.</td><td class="num">1</td><td>T02.2</td><td>Traka je vidljiva na javnoj stranici.</td></tr>
+    <tr><td>T02.4</td><td>Indeksi iz tačke 11.1.</td><td class="num">2</td><td>T02.1</td><td>Dupli redoslijed i dupla dodjela padaju u bazi.</td></tr>
+    <tr><td>T03.1</td><td>Prijava, httpOnly JWT kolačić, odjava.</td><td class="num">3</td><td>T02.2</td><td>Dispečer ulazi seed nalogom.</td></tr>
+    <tr><td>T03.2</td><td>RolesGuard za admin, dispatcher i driver.</td><td class="num">3</td><td>T03.1</td><td>Vozač dobija 403 na šifrarniku.</td></tr>
+    <tr><td>T03.3</td><td>Token uređaja, hash, DeviceGuard.</td><td class="num">2</td><td>T02.1</td><td>Token se vidi jednom, u bazi je hash.</td></tr>
+    <tr><td>T04.1</td><td>CRUD autobusa.</td><td class="num">2</td><td>T03.2</td><td>Novi autobus se vidi u listi.</td></tr>
+    <tr><td>T04.2</td><td>CRUD vozača, profil uz nalog.</td><td class="num">3</td><td>T03.2</td><td>Vozač se može prijaviti.</td></tr>
+    <tr><td>T04.3</td><td>CRUD linija i smjerova.</td><td class="num">3</td><td>T03.2</td><td>Linija ima dva smjera.</td></tr>
+    <tr><td>T04.4</td><td>CRUD stajališta s koordinatama.</td><td class="num">2</td><td>T03.2</td><td>Koordinate se čuvaju i vraćaju.</td></tr>
+    <tr><td>T04.5</td><td>Redoslijed stajališta na smjeru.</td><td class="num">3</td><td>T04.3, T04.4</td><td>Sequence je jedinstven, stajalište se ne ponavlja.</td></tr>
+    <tr><td>T04.6</td><td>Karta stajališta u dispečerskom prikazu.</td><td class="num">3</td><td>T04.4</td><td>Svi markeri imaju naziv i OSM atribuciju.</td></tr>
+    <tr><td>T05.1</td><td>Kreiranje polaska: datum, početak, kraj.</td><td class="num">3</td><td>T04.3</td><td>Kraj prije početka biva odbijen.</td></tr>
+    <tr><td>T05.2</td><td>Planirana vremena po stajalištu.</td><td class="num">3</td><td>T04.5, T05.1</td><td>Svako stajalište smjera ima jedno vrijeme.</td></tr>
+    <tr><td>T05.3</td><td>Dodjela autobusa i vozača, nastanak trips scheduled.</td><td class="num">3</td><td>T04.1, T04.2, T05.1</td><td>Jedan polazak ima jednu dodjelu.</td></tr>
+    <tr><td>T05.4</td><td>Preklop R3–R5 u transakciji, odgovor 409.</td><td class="num">4</td><td>T05.3</td><td>Primjer iz tačke 5.4 prolazi test.</td></tr>
+    <tr><td>T05.5</td><td>Poruka na formi: koji resurs se preklapa.</td><td class="num">1</td><td>T05.4</td><td>Dispečer vidi autobus ili vozača, bez sirovog SQL-a.</td></tr>
+    <tr><td>T05.6</td><td>Otkazivanje oslobađa interval, R16.</td><td class="num">2</td><td>T05.4</td><td>Otkazan polazak više ne blokira dodjelu.</td></tr>
+    <tr><td>T06.1</td><td>Vozač vidi samo svoje polaske.</td><td class="num">2</td><td>T03.2, T05.3</td><td>Tuđi polazak nije u listi ni na direktnoj ruti.</td></tr>
+    <tr><td>T06.2</td><td>Početak vožnje, status active, obračun kašnjenja.</td><td class="num">2</td><td>T06.1</td><td>started_at i delay_seconds su upisani.</td></tr>
+    <tr><td>T06.3</td><td>Završetak vožnje.</td><td class="num">2</td><td>T06.2</td><td>Status je completed, ended_at postoji.</td></tr>
+    <tr><td>T06.4</td><td>GPS prijem samo uz aktivnu vožnju tog autobusa.</td><td class="num">2</td><td>T01.2, T06.2</td><td>Prije početka i poslije kraja prijem je 422.</td></tr>
+    <tr><td>T07.1</td><td>Javni API linija, stajališta i polazaka.</td><td class="num">3</td><td>T05.2</td><td>Otkazan polazak nije u odgovoru.</td></tr>
+    <tr><td>T07.2</td><td>Javni DTO bez privatnih polja, R9.</td><td class="num">1</td><td>T07.1</td><td>U JSON-u nema driver, email, phone, token.</td></tr>
+    <tr><td>T07.3</td><td>Putnička stranica: linija ili stajalište, datum, red vožnje.</td><td class="num">3</td><td>T07.1</td><td>Na širini 390 px red je čitljiv bez vodoravnog skrola stranice.</td></tr>
+    <tr><td>T07.4</td><td>Karta aktivnih autobusa, oznaka linije, vrijeme mjerenja.</td><td class="num">3</td><td>T06.4, T07.1</td><td>Svježa tačka ima marker.</td></tr>
+    <tr><td>T07.5</td><td>Prag 90 s i skidanje s karte nakon završetka.</td><td class="num">2</td><td>T07.4, T06.3</td><td>Stara tačka i završena vožnja nemaju marker, imaju poruku.</td></tr>
+    <tr><td>T08.1</td><td>Dnevni raspored dispečera.</td><td class="num">3</td><td>T05.3</td><td>Dan pokazuje oba polaska linije A.</td></tr>
+    <tr><td>T08.2</td><td>Pregled jedne realizovane vožnje.</td><td class="num">3</td><td>T06.3</td><td>Vide se plan, start, kraj, broj tačaka.</td></tr>
+    <tr><td>T08.3</td><td>CSV izvještaj za datum.</td><td class="num">2</td><td>T08.2</td><td>Fajl se otvara i ima kolone iz tačke 13.</td></tr>
+    <tr><td>T08.4</td><td>Natpis „Kašnjenje pri polasku“ samo za pozitivan delay.</td><td class="num">2</td><td>T06.2, T08.2</td><td>Raniji polazak nema natpis kašnjenja na stajalištima.</td></tr>
+    <tr><td>T09.1</td><td>Ograničenje zahtjeva na javnim rutama, prijavi i prijemu.</td><td class="num">2</td><td>T07.1, T01.2</td><td>Prekoračenje vraća 429.</td></tr>
+    <tr><td>T09.2</td><td>Dupli paket istog uređaja i recorded_at.</td><td class="num">2</td><td>T06.4</td><td>U bazi ostaje jedan red, drugi odgovor je uspjeh.</td></tr>
+    <tr><td>T09.3</td><td>Odbijanje koordinate van raspona i budućeg vremena. Nema izmišljene tačke.</td><td class="num">2</td><td>T06.4</td><td>Loš paket ne pravi red. Prazna vožnja nema koordinatu.</td></tr>
+    <tr><td>T09.4</td><td>Helmet, CORS, validacija DTO.</td><td class="num">2</td><td>T00.2</td><td>Tuđe porijeklo ne prolazi. Tijelo bez lat ne prolazi.</td></tr>
+    <tr><td>T10.1</td><td>Automatske probe matrice iz tačke 17.</td><td class="num">8</td><td>faze 7–9</td><td>Šest prijemnih proba ima očekivani ishod.</td></tr>
+    <tr><td>T10.2</td><td>Izvještaj: očekivano, stvarno, status, način otkrivanja.</td><td class="num">4</td><td>T10.1</td><td>Svaki red matrice ima popunjen zapis. Simulator je označen.</td></tr>
+    <tr><td>T11.1</td><td>Uputstvo instalacije bez tajni.</td><td class="num">2</td><td>T00.4</td><td>README diže bazu, migraciju, seed, API i web.</td></tr>
+    <tr><td>T11.2</td><td>Kratka uputstva za dispečera, vozača i putnika.</td><td class="num">3</td><td>faze 4–8</td><td>Po jedan scenario po ulozi, s demonstracijskim nalozima.</td></tr>
+    <tr><td>T11.3</td><td>Popis poznatih ograničenja i prijedlog daljnjeg razvoja, iz poglavlja 19.</td><td class="num">2</td><td>—</td><td>Lista je u predaji, odvojena od onoga što prototip već radi.</td></tr>
+    <tr><td>T11.4</td><td>Scenarij demonstracije i šablon dnevnika prakse.</td><td class="num">3</td><td>T10.2</td><td>Demo ide redom iz tačke 18.2. Dnevnik ima datum, sate i šta je urađeno.</td></tr>
+    <tr><td>T12.1</td><td>Ispravke nakon mentorovog pregleda.</td><td class="num">6</td><td>T11</td><td>Primjedbe su zatvorene ili upisane kao poznato ograničenje.</td></tr>
+    <tr><td>T12.2</td><td>Proba jednim telefonom u šetnji koju mentor odobri.</td><td class="num">4</td><td>T06.4, T07.4</td><td>Tačke imaju source=device i vide se na karti, zatim nestanu nakon završetka.</td></tr>
+  </tbody>
+</table>
+
+<h1 id="s16">16. Vremenski okvir</h1>
+<p>140 sati je napor, ne kalendar koji firma nameće. Zadatak kaže da student ritam dogovori s mentorom. Ako se radi oko 20 sati u sedmici, redoslijed faza traje oko sedam sedmica. Raniji ili gušći ritam pomjera datume, ne redoslijed. Faza 1 treba pasti u prvih otprilike 18 sati, da mentor vidi prijem GPS-a prije nego što se gradi ostatak panela.</p>
+<table>
+  <thead><tr><th>Ako je ritam ~20 h sedmično</th><th>Faze</th><th>Šta mentor može vidjeti</th></tr></thead>
+  <tbody>
+    <tr><td>Sedmica 1</td><td>0 i 1</td><td>Projekat se diže. Jedna GPS tačka je na karti.</td></tr>
+    <tr><td>Sedmica 2</td><td>2 i 3</td><td>Seed, prijava, uloge.</td></tr>
+    <tr><td>Sedmica 3</td><td>4</td><td>Šifrarnici i stajališta.</td></tr>
+    <tr><td>Sedmica 4</td><td>5</td><td>Polasci i odbijeni preklop.</td></tr>
+    <tr><td>Sedmica 5</td><td>6 i 7</td><td>Vožnja i javna stranica.</td></tr>
+    <tr><td>Sedmica 6</td><td>8 i 9</td><td>CSV, kašnjenje, ograničenje zahtjeva.</td></tr>
+    <tr><td>Sedmica 7</td><td>10–12</td><td>Testovi, uputstva, telefon, ispravke.</td></tr>
+  </tbody>
+</table>
+<p>U fond prakse ostaje 40 sati. Taj ostatak pokriva dnevnik, razgovore s mentorom i zadatke koje mentor doda nakon prihvatanja prototipa. Ne pretvara se unaprijed u ETA, karte ili GTFS.</p>
+
+<h1 id="s17">17. Testiranje i prihvatanje</h1>
+<p>Za svaki red bilježi se očekivani rezultat, stvarni rezultat, status i način otkrivanja. Ta kolona „stvarno“ puna je u fazi 10, ne u ovom elaboratu. Simulirane tačke u izvještaju nose oznaku simulator. Telefonska proba nosi oznaku device.</p>
+<table>
+  <thead><tr><th>Proba</th><th>Očekivano</th><th>Task</th></tr></thead>
+  <tbody>
+    <tr><td>Kontrola mete prevoza</td><td>Najmanje dvije linije, pet stajališta i tri autobusa. Redoslijed na smjeru je jedinstven i raste od 1.</td><td>T02.2, T10.1</td></tr>
+    <tr><td>Tekstualni raspored</td><td>Preklop istog autobusa ili istog vozača dobija 409 i ne ostavlja dodjelu. Granica 08:40 / 08:40 prolazi. Primjer iz tačke 5.4.</td><td>T05.4</td></tr>
+    <tr><td>GPS prijem</td><td>Simulator upisuje tačke s oznakom. Jedan stvarni telefon u odobrenoj šetnji upisuje source=device i marker se pomjera. Završetak prototipa ne čeka drugi tim ni tracker.</td><td>T01.3, T12.2</td></tr>
+    <tr><td>Aktivacija i završetak</td><td>Tačka se veže za tačan aktivni polazak. Prije početka prijem je odbijen. Nakon završetka autobus nije u javnom active-buses.</td><td>T06.4, T07.5</td></tr>
+    <tr><td>Putnički pregled</td><td>Plan po liniji i po stajalištu je tačan. Mjerenje starije od 90 s nema marker i ima poruku. Ime vozača se ne vidi.</td><td>T07.3, T07.5</td></tr>
+    <tr><td>Veza i prava</td><td>Javni JSON nema ime, telefon, e-poštu, hash ni token. Vozač ne otvara tuđi polazak. Uređaj bez tokena ne piše.</td><td>T07.2, T03.2, T03.3</td></tr>
+  </tbody>
+</table>
+<p>Dodatne probe, van šest redova zadatka, a unutar istog budžeta faze 10: dupli paket, koordinata 120, prekid koji se riješi ponovnim slanjem, otkazani polazak koji više ne blokira, dispečerovo prisilno zatvaranje.</p>
+<p>Šablon reda u izvještaju: identifikator probe, očekivano, stvarno, status (prošao / pao / blokiran), način (automatski test, ručno na telefonu, pregled JSON-a). Pao red ima kratak uzrok i task u kojem je zatvoren.</p>
+
+<h1 id="s18">18. Predaja</h1>
+<h2>18.1 Šta ide mentoru</h2>
+<ul>
+  <li>Izvorni kod i konfiguracija bez tajnih ključeva. Uputstvo za instalaciju i pokretanje.</li>
+  <li>Prisma šema, migracije, opis API-ja iz poglavlja 13 usklađen sa stvarnim rutama, seed.</li>
+  <li>Uputstvo za dispečera, vozača i putnika. Izvještaj o testiranju. Dnevnik prakse.</li>
+  <li>Demonstracija, popis poznatih ograničenja i prijedlog daljnjeg razvoja iz poglavlja 19.</li>
+</ul>
+<h2>18.2 Red demonstracije</h2>
+<ol>
+  <li>Prijava dispečera. Prikaz dvije linije, sedam stajališta, tri autobusa.</li>
+  <li>Pokušaj preklopa iz tačke 5.4 i prihvaćena dodjela na granici intervala.</li>
+  <li>Prijava vozača, početak vožnje.</li>
+  <li>Simulator ili telefon. Marker na dispečerskoj i javnoj karti. Oznaka ako je simulator.</li>
+  <li>Čekanje ili namještanje recorded_at starijeg od 90 s u testu: marker nestaje, poruka ostaje, red vožnje ostaje.</li>
+  <li>Završetak. Javna karta više nema taj autobus. CSV pokazuje kašnjenje pri polasku.</li>
+  <li>Javni JSON u alatu za mrežu: nema polja vozača.</li>
+</ol>
+<h2>18.3 Poznata ograničenja koja predaja treba ponoviti</h2>
+<ul>
+  <li>Jedan prevoznik, ručni raspored, bez optimizacije.</li>
+  <li>Nema karata, navigacije, map-matchinga ni procjene dolaska.</li>
+  <li>Nema GTFS-a ni veze sa stvarnim dispečerskim sistemom.</li>
+  <li>Browser na zaključanom telefonu nije tragač.</li>
+  <li>Javni OSM tile server je samo za rijetku demonstraciju.</li>
+  <li>Kašnjenje se računa samo na polasku.</li>
+  <li>Namjenski tracker nije dio prototipa.</li>
+</ul>
+
+<h1 id="s19">19. Proširenja</h1>
+<p>Redoslijed ispod je prijedlog za vrijeme nakon prihvatanja prototipa ili ako unutar prakse ostane sati koje mentor namjerno preusmjeri. Nisu u zbiru od 140.</p>
+<table>
+  <thead><tr><th>RB</th><th>Proširenje</th><th>Zašto čeka</th><th>Šta već postoji kao oslonac</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>Procjena dolaska na sljedeća stajališta</td><td>Zadatak je izričito ostavlja. Lako se zamijeni za tačan podatak ako natpis nije strog.</td><td>Svježa tačka, redoslijed i planirana vremena. Procjena mora nositi riječ „procjena“.</td></tr>
+    <tr><td>2</td><td>Preporuka sljedećeg polaska putniku</td><td>Putnik već bira liniju i vidi red.</td><td>Javni raspored po stajalištu.</td></tr>
+    <tr><td>3</td><td>GTFS uvoz</td><td>Dvije ručne linije ne trebaju razmjenski format.</td><td>Linije, smjerovi, stajališta, polasci.</td></tr>
+    <tr><td>4</td><td>GTFS-Realtime</td><td>Nema spoljnog potrošača u prototipu.</td><td>Javni API aktivnih vožnji.</td></tr>
+    <tr><td>5</td><td>Optimizacija rasporeda</td><td>Zadatak je izuzima. Prvo mora stajati ručni plan bez preklopa.</td><td>Pravila R3–R5 i dnevni raspored.</td></tr>
+    <tr><td>6</td><td>Vlastita Android usluga s vidljivom lokacijom</td><td>Traccar Client pokriva telefon. Vlastita aplikacija ima smisla ako spike pokaže da klijent ne može pogoditi našu rutu.</td><td>Isti JSON prijem kao simulator. Dozvole za lokaciju po Android dokumentaciji iz izvora.</td></tr>
+    <tr><td>7</td><td>Namjenski GNSS/LTE tracker</td><td>Zadatak: tek nakon uspješne telefonske demonstracije, uz saglasnost mentora o protokolu, mreži i trošku. Bez ugradnje u električnu instalaciju u sklopu prakse.</td><td>Uređaj, token i prijem već postoje. Tracker je novi device.</td></tr>
+    <tr><td>8</td><td>Map-matching traga na cestu</td><td>Nije obavezan. Traži OSRM ili Valhalla i drugi skup pravila karte.</td><td>Sirove tačke u positions.</td></tr>
+    <tr><td>9</td><td>Poruke putnicima o prekidu ili izmjeni</td><td>Van jezgra zadatka.</td><td>Javna stranica linije.</td></tr>
+    <tr><td>10</td><td>Istorija traga za dispečera</td><td>Pregled realizacije i CSV zadovoljavaju prijem. Player je poseban ekran.</td><td>positions već čuva sve tačke vožnje.</td></tr>
+    <tr><td>11</td><td>Prodaja karata</td><td>Zadatak je isključuje.</td><td>Nema oslonca u modelu, namjerno.</td></tr>
+    <tr><td>12</td><td>Više prevoznika</td><td>Prototip je jedna organizacija.</td><td>Dodavanje carrier_id na šifrarnike, kad pravila ostanu ista unutar jednog prevoznika.</td></tr>
+  </tbody>
+</table>
+
+<h1 id="s20">20. Rizici i pretpostavke</h1>
+<table>
+  <thead><tr><th>ID</th><th>Stav</th><th>Šta se radi</th></tr></thead>
+  <tbody>
+    <tr><td>A1</td><td>Jedan prevoznik, bez tabele organizacije.</td><td>Upisano u R1. Više prevoznika je proširenje 12.</td></tr>
+    <tr><td>A2</td><td>Zona Europe/Sarajevo, čuvanje u UTC.</td><td>Prikaz i service_date koriste tu zonu. Preklop koristi timestamptz.</td></tr>
+    <tr><td>A3</td><td>Koordinate u seedu su izmišljene tačke radi karte, nisu službena stajališta.</td><td>Oznaka na UI i u poglavlju 22.</td></tr>
+    <tr><td>A4</td><td>Traccar Client možda šalje na korijen URL-a, ne na /api/tracking/osmand.</td><td>Provjera u fazi 1. Handler se po potrebi izloži i na korijenu.</td></tr>
+    <tr><td>A5</td><td>GPS u zatvorenom prostoru ne daje upotrebljiv trag.</td><td>Simulator nosi funkcionalni dokaz. Telefon se proba napolju, uz mentora.</td></tr>
+    <tr><td>A6</td><td>Javni OSM tile server nije za gust promet.</td><td>Atribucija, rijetko osvježavanje na demi, napomena u ograničenjima.</td></tr>
+    <tr><td>A7</td><td>Prag 90 sekundi je izbor „npr.“ iz zadatka.</td><td>Konstanta STALE_AFTER_SECONDS=90. Mentor je može pomjeriti bez promjene modela.</td></tr>
+    <tr><td>A8</td><td>Student smije koristiti AI i biblioteke.</td><td>Mora objasniti predani kod. Licence se provjere prije predaje.</td></tr>
+    <tr><td>A9</td><td>Pravni osnov za stvarne lokacije nije riješen ovim dokumentom.</td><td>Nacrt iz tačke 8.3 ide na dogovor prije bilo kakvog stvarnog prikupljanja.</td></tr>
+  </tbody>
+</table>
+
+<h1 id="s21">21. Mapiranje na zadatak</h1>
+<table>
+  <thead><tr><th>Tačka zadatka</th><th>Gdje je razrađena</th></tr></thead>
+  <tbody>
+    <tr><td>1. Predmet i cilj</td><td>Poglavlja 1 i 2</td></tr>
+    <tr><td>2. Način rada i granice prototipa</td><td>Poglavlja 4 i 5</td></tr>
+    <tr><td>3.1 Dispečerski panel</td><td>Tačka 6.1, ekrani, faze 4, 5 i 8</td></tr>
+    <tr><td>3.2 Vozački dio</td><td>Tačka 6.2, faza 6</td></tr>
+    <tr><td>3.3 Putnički dio</td><td>Tačka 6.3, faza 7</td></tr>
+    <tr><td>3.4 Kašnjenje i kasnije funkcije</td><td>Tačka 6.4 i poglavlje 19</td></tr>
+    <tr><td>4.1 GPS prijem</td><td>Tačke 4, 8.2, 10, faza 1 i T12.2</td></tr>
+    <tr><td>4.2 Model i tehnologije</td><td>Poglavlja 9 i 11. Node.js, PostgreSQL, Leaflet</td></tr>
+    <tr><td>4.3 Dodatna oprema</td><td>Proširenje 7, izvan 140 sati</td></tr>
+    <tr><td>5. Sigurnost i pouzdanost</td><td>Poglavlje 8 i faza 9</td></tr>
+    <tr><td>6. Organizacija, 180 sati, AI, licence</td><td>Poglavlja 9.2 i 16</td></tr>
+    <tr><td>7. Međurezultati</td><td>Tabela u poglavlju 14</td></tr>
+    <tr><td>8. Kriteriji prihvatanja</td><td>Poglavlje 17</td></tr>
+    <tr><td>9. Završna predaja</td><td>Poglavlje 18</td></tr>
+  </tbody>
+</table>
+
+<h1 id="s22">22. Demonstracijski podaci</h1>
+<p>Svi nazivi su izmišljeni. Koordinate su razmaknute da se na karti vidi redoslijed. Nisu preuzete iz službenog reda vožnje i ne predstavljaju stvarna stajališta.</p>
+<table>
+  <thead><tr><th>Šifra</th><th>Naziv</th><th>Širina</th><th>Dužina</th></tr></thead>
+  <tbody>
+    <tr><td>CEN</td><td>Centar</td><td class="num">43.8590</td><td class="num">18.4130</td></tr>
+    <tr><td>SKO</td><td>Škola</td><td class="num">43.8670</td><td class="num">18.4210</td></tr>
+    <tr><td>TRZ</td><td>Tržnica</td><td class="num">43.8560</td><td class="num">18.4310</td></tr>
+    <tr><td>MOS</td><td>Most</td><td class="num">43.8480</td><td class="num">18.4400</td></tr>
+    <tr><td>PRG</td><td>Prigrad</td><td class="num">43.8400</td><td class="num">18.4550</td></tr>
+    <tr><td>KOL</td><td>Kolodvor</td><td class="num">43.8605</td><td class="num">18.3990</td></tr>
+    <tr><td>NAS</td><td>Naselje</td><td class="num">43.8720</td><td class="num">18.4080</td></tr>
+  </tbody>
+</table>
+<table>
+  <thead><tr><th>Linija</th><th>Smjer</th><th>Redoslijed</th></tr></thead>
+  <tbody>
+    <tr><td>A Centar–Prigrad</td><td>A1 Centar → Prigrad</td><td>Centar, Škola, Tržnica, Most, Prigrad</td></tr>
+    <tr><td>A Centar–Prigrad</td><td>A2 Prigrad → Centar</td><td>obrnuti red A1</td></tr>
+    <tr><td>B Kolodvor–Naselje</td><td>B1 Kolodvor → Naselje</td><td>Kolodvor, Tržnica, Naselje</td></tr>
+  </tbody>
+</table>
+<p>Autobusi DEMO-01, DEMO-02 i DEMO-03. Vozači V-01 i V-02. Uređaji PHONE-DEMO na DEMO-01 i SIM-DEMO, koji se u vježbi veže na autobus čija se vožnja simulira. Na datum demonstracije, smjer A1: polazak 08:00–08:40 s prolascima Centar 08:00, Škola 08:08, Tržnica 08:16, Most 08:24, Prigrad 08:35, te polazak 09:00–09:40 istim razmacima. Prvi polazak u seedu može biti unaprijed dodijeljen paru DEMO-01 i V-01, da demo iz tačke 18.2 ima odakle krenuti. Drugi polazak ostaje slobodan da se dodjela pokaže uživo.</p>
+
+<section class="keep">
+<h1 id="s23">23. Izvori</h1>
+<ul>
+  <li>Traccar Client: https://www.traccar.org/client/</li>
+  <li>OsmAnd protokol koji klijent koristi: https://www.traccar.org/osmand/</li>
+  <li>Android dozvole za lokaciju: https://developer.android.com/develop/sensors-and-location/location/permissions</li>
+  <li>Pravila tile servera OpenStreetMap: https://operations.osmfoundation.org/policies/tiles/</li>
+  <li>Leaflet: https://leafletjs.com/</li>
+</ul>
+<p class="small">BusConnect, elaborat i plan realizacije, verzija 1.0. STEM LABS, projektni zadatak 03. Student Emir. Decembar 2026.</p>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: busconnect-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: busconnect
+      POSTGRES_PASSWORD: busconnect
+      POSTGRES_DB: busconnect
+    ports:
+      - "5433:5432"
+    volumes:
+      - busconnect_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U busconnect -d busconnect"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  busconnect_pg:
