@@ -6,16 +6,65 @@ datasource db {
   provider = "postgresql"
 }
 
+enum UserRole {
+  admin
+  dispatcher
+  driver
+}
+
+enum DepartureStatus {
+  scheduled
+  cancelled
+}
+
+enum TripStatus {
+  scheduled
+  active
+  completed
+  cancelled
+}
+
 enum PositionSource {
   device
   simulator
 }
 
+model User {
+  id           String       @id @default(uuid()) @db.Uuid
+  name         String
+  email        String       @unique
+  passwordHash String       @map("password_hash")
+  role         UserRole
+  active       Boolean      @default(true)
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  driver       Driver?
+  assignments  Assignment[]
+
+  @@map("users")
+}
+
+model Driver {
+  id          String       @id @default(uuid()) @db.Uuid
+  userId      String       @unique @map("user_id") @db.Uuid
+  code        String       @unique
+  phone       String?
+  active      Boolean      @default(true)
+  user        User         @relation(fields: [userId], references: [id])
+  assignments Assignment[]
+
+  @@map("drivers")
+}
+
 model Bus {
-  id        String     @id @default(uuid()) @db.Uuid
-  code      String     @unique
-  devices   Device[]
-  positions Position[]
+  id          String       @id @default(uuid()) @db.Uuid
+  code        String       @unique
+  plate       String       @unique
+  capacity    Int
+  active      Boolean      @default(true)
+  notes       String?
+  devices     Device[]
+  assignments Assignment[]
+  positions   Position[]
 
   @@map("buses")
 }
@@ -33,8 +82,111 @@ model Device {
   @@map("devices")
 }
 
+model Line {
+  id         String      @id @default(uuid()) @db.Uuid
+  code       String      @unique
+  name       String
+  active     Boolean     @default(true)
+  directions Direction[]
+
+  @@map("lines")
+}
+
+model Direction {
+  id         String             @id @default(uuid()) @db.Uuid
+  lineId     String             @map("line_id") @db.Uuid
+  name       String
+  active     Boolean            @default(true)
+  line       Line               @relation(fields: [lineId], references: [id])
+  stops      DirectionStop[]
+  departures PlannedDeparture[]
+
+  @@map("directions")
+}
+
+model Stop {
+  id             String          @id @default(uuid()) @db.Uuid
+  code           String          @unique
+  name           String
+  latitude       Decimal         @db.Decimal(9, 6)
+  longitude      Decimal         @db.Decimal(9, 6)
+  directionStops DirectionStop[]
+
+  @@map("stops")
+}
+
+model DirectionStop {
+  id          String            @id @default(uuid()) @db.Uuid
+  directionId String            @map("direction_id") @db.Uuid
+  stopId      String            @map("stop_id") @db.Uuid
+  sequence    Int
+  direction   Direction         @relation(fields: [directionId], references: [id])
+  stop        Stop              @relation(fields: [stopId], references: [id])
+  stopTimes   PlannedStopTime[]
+
+  @@unique([directionId, sequence])
+  @@unique([directionId, stopId])
+  @@map("direction_stops")
+}
+
+model PlannedDeparture {
+  id           String            @id @default(uuid()) @db.Uuid
+  directionId  String            @map("direction_id") @db.Uuid
+  serviceDate  DateTime          @map("service_date") @db.Date
+  plannedStart DateTime          @map("planned_start") @db.Timestamptz(6)
+  plannedEnd   DateTime          @map("planned_end") @db.Timestamptz(6)
+  status       DepartureStatus   @default(scheduled)
+  direction    Direction         @relation(fields: [directionId], references: [id])
+  stopTimes    PlannedStopTime[]
+  assignment   Assignment?
+  trip         Trip?
+
+  @@map("planned_departures")
+}
+
+model PlannedStopTime {
+  id                  String           @id @default(uuid()) @db.Uuid
+  plannedDepartureId  String           @map("planned_departure_id") @db.Uuid
+  directionStopId     String           @map("direction_stop_id") @db.Uuid
+  plannedTime         DateTime         @map("planned_time") @db.Timestamptz(6)
+  plannedDeparture    PlannedDeparture @relation(fields: [plannedDepartureId], references: [id])
+  directionStop       DirectionStop    @relation(fields: [directionStopId], references: [id])
+
+  @@unique([plannedDepartureId, directionStopId])
+  @@map("planned_stop_times")
+}
+
+model Assignment {
+  id                  String           @id @default(uuid()) @db.Uuid
+  plannedDepartureId  String           @unique @map("planned_departure_id") @db.Uuid
+  busId               String           @map("bus_id") @db.Uuid
+  driverId            String           @map("driver_id") @db.Uuid
+  assignedById        String           @map("assigned_by") @db.Uuid
+  assignedAt          DateTime         @default(now()) @map("assigned_at") @db.Timestamptz(6)
+  plannedDeparture    PlannedDeparture @relation(fields: [plannedDepartureId], references: [id])
+  bus                 Bus              @relation(fields: [busId], references: [id])
+  driver              Driver           @relation(fields: [driverId], references: [id])
+  assignedBy          User             @relation(fields: [assignedById], references: [id])
+
+  @@map("assignments")
+}
+
+model Trip {
+  id                     String           @id @default(uuid()) @db.Uuid
+  plannedDepartureId     String           @unique @map("planned_departure_id") @db.Uuid
+  status                 TripStatus       @default(scheduled)
+  startedAt              DateTime?        @map("started_at") @db.Timestamptz(6)
+  endedAt                DateTime?        @map("ended_at") @db.Timestamptz(6)
+  departureDelaySeconds  Int?             @map("departure_delay_seconds")
+  plannedDeparture       PlannedDeparture @relation(fields: [plannedDepartureId], references: [id])
+  positions              Position[]
+
+  @@map("trips")
+}
+
 model Position {
   id         String         @id @default(uuid()) @db.Uuid
+  tripId     String?        @map("trip_id") @db.Uuid
   busId      String         @map("bus_id") @db.Uuid
   deviceId   String         @map("device_id") @db.Uuid
   latitude   Decimal        @db.Decimal(9, 6)
@@ -45,10 +197,12 @@ model Position {
   recordedAt DateTime       @map("recorded_at") @db.Timestamptz(6)
   receivedAt DateTime       @default(now()) @map("received_at") @db.Timestamptz(6)
   source     PositionSource
+  trip       Trip?          @relation(fields: [tripId], references: [id])
   bus        Bus            @relation(fields: [busId], references: [id])
   device     Device         @relation(fields: [deviceId], references: [id])
 
   @@unique([deviceId, recordedAt])
+  @@index([tripId, recordedAt])
   @@index([busId, recordedAt])
   @@map("positions")
 }

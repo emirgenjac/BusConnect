@@ -11,7 +11,7 @@ type Latest = {
   source: "device" | "simulator";
 };
 
-const SARAJEVO: [number, number] = [43.8563, 18.4131];
+const ZENICA: [number, number] = [44.2034, 17.9078];
 
 function Recenter({ latitude, longitude }: { latitude: number; longitude: number }) {
   const map = useMap();
@@ -59,7 +59,7 @@ export function Pocetna() {
 
   const center: [number, number] = latest
     ? [latest.latitude, latest.longitude]
-    : SARAJEVO;
+    : ZENICA;
 
   return (
     <main className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
@@ -68,8 +68,10 @@ export function Pocetna() {
         <h1 className="text-xl font-semibold">BusConnect — GPS spike</h1>
         <p className="mt-1 text-sm text-slate-600">
           {latest
-            ? `${latest.busCode} · ${latest.deviceName} · ${new Date(latest.recordedAt).toLocaleString("bs-BA")}`
-            : (error ?? "Nema primljene tačke. Pošalji OsmAnd zahtjev ili sačekaj uređaj.")}
+            ? `${latest.busCode} · ${latest.deviceName} · ${new Date(latest.recordedAt).toLocaleString("bs-BA")}${
+                latest.source === "simulator" ? " · demonstracijska lokacija" : ""
+              }`
+            : (error ?? "Nema primljene tačke. Pošalji OsmAnd zahtjev, simulator ili sačekaj uređaj.")}
         </p>
       </header>
       <div className="min-h-0 flex-1">

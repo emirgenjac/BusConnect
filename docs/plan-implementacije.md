@@ -12,9 +12,11 @@ Ovaj dokument je radni plan za kod. Elaborat (`docs/BusConnect-elaborat-i-plan.p
 | T01.1 uska šema | 2 | da, urađeno |
 | T01.2 OsmAnd prijem | 3 | da, urađeno |
 | T01.4 Leaflet marker | 3 | da, urađeno |
-| **Implementacija do sada** | **16** | **16 / 140** |
+| T01.3 simulator | 2 | da, urađeno |
+| T02.1 puna šema | 5 | da, urađeno |
+| **Implementacija do sada** | **23** | **23 / 140** |
 
-Ostaje **124 sata** implementacije. Sljedeći task u fazi 1 je T01.3, simulator jedne tačke (2 h).
+Ostaje **117 sati** implementacije. Sljedeći task je T02.2, seed (4 h).
 
 ## Šta se gradi
 
@@ -266,20 +268,20 @@ Sati unutar faze daju zbir faze. Zbir faza je 140.
 
 ### Faza 1 — GPS spike (10 h)
 
-Uska šema: bus, device, position. Puna šema je faza 2, migracijom nad istom bazom. T01.1, T01.2 i T01.4 su urađeni. T01.3 nije.
+Uska šema: bus, device, position. Puna šema je faza 2, migracijom nad istom bazom. Faza 1 je urađena.
 
 | ID | Zadatak | h | Zavisi | Gotovo kad |
 | --- | --- | ---: | --- | --- |
 | T01.1 | Uska Prisma šema | 2 | T00.2 | Migracija prolazi — urađeno |
 | T01.2 | GET i POST /api/tracking/osmand | 3 | T01.1 | Ručni zahtjev upisuje tačku — urađeno |
-| T01.3 | Simulator jedne tačke, source=simulator | 2 | T01.2 | Skripta upiše red koji se razlikuje od telefona |
+| T01.3 | Simulator jedne tačke, source=simulator | 2 | T01.2 | Skripta upiše red koji se razlikuje od telefona — urađeno |
 | T01.4 | Leaflet marker posljednje tačke i OSM atribucija | 3 | T01.2 | Marker stoji na poslatoj koordinati — urađeno |
 
 ### Faza 2 — šema i seed (12 h)
 
 | ID | Zadatak | h | Zavisi | Gotovo kad |
 | --- | --- | ---: | --- | --- |
-| T02.1 | Puna šema i migracija | 5 | T01.1 | Sve tabele i jedinstvenosti postoje |
+| T02.1 | Puna šema i migracija | 5 | T01.1 | Sve tabele i jedinstvenosti postoje — urađeno |
 | T02.2 | Seed, uključujući polaske 08:00 i 09:00 | 4 | T02.1 | 2 linije, 7 stajališta, 3 autobusa, 2 vozača |
 | T02.3 | Oznaka demonstracijskih podataka u seedu i na traci | 1 | T02.2 | Traka je vidljiva na javnoj stranici |
 | T02.4 | Indeksi iz modela | 2 | T02.1 | Dupli redoslijed i dupla dodjela padaju u bazi |
@@ -404,4 +406,4 @@ Poznata ograničenja koja predaja ponavlja: jedan prevoznik i ručni raspored; n
 
 ## Sljedeći task
 
-T01.3 — simulator jedne tačke, `source=simulator`.
+T02.2 — seed, uključujući polaske 08:00 i 09:00.
