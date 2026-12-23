@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Post, Query, Res } from "@nestjs/common";
 import type { Response } from "express";
-import { TrackingService } from "./tracking.service";
+import { TrackingService, type JsonPositionInput } from "./tracking.service";
 import type { OsmandInput } from "./osmand";
 
 @Controller("tracking")
@@ -21,6 +21,11 @@ export class TrackingController {
   ) {
     await this.tracking.ingestOsmand({ ...query, ...body });
     response.status(200).send("OK");
+  }
+
+  @Post("positions")
+  positions(@Body() body: JsonPositionInput) {
+    return this.tracking.ingestSimulator(body);
   }
 
   @Get("latest")

@@ -68,8 +68,10 @@ export function Pocetna() {
         <h1 className="text-xl font-semibold">BusConnect — GPS spike</h1>
         <p className="mt-1 text-sm text-slate-600">
           {latest
-            ? `${latest.busCode} · ${latest.deviceName} · ${new Date(latest.recordedAt).toLocaleString("bs-BA")}`
-            : (error ?? "Nema primljene tačke. Pošalji OsmAnd zahtjev ili sačekaj uređaj.")}
+            ? `${latest.busCode} · ${latest.deviceName} · ${new Date(latest.recordedAt).toLocaleString("bs-BA")}${
+                latest.source === "simulator" ? " · demonstracijska lokacija" : ""
+              }`
+            : (error ?? "Nema primljene tačke. Pošalji OsmAnd zahtjev, simulator ili sačekaj uređaj.")}
         </p>
       </header>
       <div className="min-h-0 flex-1">
