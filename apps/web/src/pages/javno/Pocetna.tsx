@@ -11,7 +11,7 @@ type Latest = {
   source: "device" | "simulator";
 };
 
-const SARAJEVO: [number, number] = [43.8563, 18.4131];
+const ZENICA: [number, number] = [44.2034, 17.9078];
 
 function Recenter({ latitude, longitude }: { latitude: number; longitude: number }) {
   const map = useMap();
@@ -59,7 +59,7 @@ export function Pocetna() {
 
   const center: [number, number] = latest
     ? [latest.latitude, latest.longitude]
-    : SARAJEVO;
+    : ZENICA;
 
   return (
     <main className="flex min-h-screen flex-col bg-slate-50 text-slate-900">

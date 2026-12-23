@@ -9,8 +9,8 @@ async function main() {
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
       id: token,
-      lat: 43.867,
-      lon: 18.421,
+      lat: 44.2015,
+      lon: 17.9072,
       timestamp: new Date().toISOString(),
       accuracy: 6,
       heading: 45,
