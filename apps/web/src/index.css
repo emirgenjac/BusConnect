@@ -1,1 +1,57 @@
 @import "tailwindcss";
+
+@theme {
+  --font-sans: "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+  --color-ink: #10242c;
+  --color-navy: #16303a;
+  --color-copper: #c4622d;
+  --color-copper-dark: #9a4a1f;
+  --color-sand: #f3eee4;
+  --color-paper: #fbf8f2;
+  --color-mist: #d7e2e4;
+  --color-line: #c9d5d7;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: #d9e3e4;
+}
+
+.leaflet-control-zoom a {
+  color: var(--color-ink) !important;
+  border-color: var(--color-line) !important;
+}
+
+.leaflet-bar {
+  border: 0 !important;
+  box-shadow: 0 10px 30px rgb(16 36 44 / 0.16) !important;
+  overflow: hidden;
+  border-radius: 12px !important;
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  box-shadow: 0 12px 32px rgb(16 36 44 / 0.18);
+}
+
+.leaflet-control-attribution {
+  background: rgb(251 248 242 / 0.92) !important;
+  color: #4d6168 !important;
+  font-size: 11px !important;
+}
