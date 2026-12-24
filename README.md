@@ -2,7 +2,7 @@
 
 Prototip za praćenje autobusa, raspored vozila i javni red vožnje. Radni plan je u `docs/plan-implementacije.md`.
 
-Faza 1 je GPS spike: prijem OsmAnd tačke, simulator i marker na Leaflet karti. Puna šema je migrirana. Seed demonstracijskih linija dolazi u T02.2.
+Faza 3 je gotova: prijava seed nalogom, httpOnly JWT kolačić, uloge i token uređaja.
 
 ## Šta treba
 
@@ -25,10 +25,23 @@ PostgreSQL iz Composea sluša na `localhost:5433`, da se ne sudari s lokalnim Po
 
 `GET /api/health` vraća `{ "status": "ok" }`.
 
+## Prijava
+
+Nalozi iz seeda:
+
+- dispečer: `dispecer@demo.local` / `demo-dispecer`
+- vozač: `vozac1@demo.local` i `vozac2@demo.local` / `demo-vozac`
+
+Prijava je na `http://localhost:5173/prijava`. Sesija je JWT u httpOnly kolačiću, 12 sati. `GET /api/auth/me` vraća ime i ulogu, bez hash-a lozinke.
+
+Vozač na `GET /api/buses` dobija 403. Dispečer vidi autobuse i može kreirati uređaj. Token uređaja se prikaže jednom; u bazi je SHA-256.
+
+## GPS
+
 Ručni upis tačke (token spike uređaja je `demo-phone-token`):
 
 ```powershell
-Invoke-RestMethod "http://localhost:3000/api/tracking/osmand?id=demo-phone-token&lat=43.856000&lon=18.431000&timestamp=1766400000&speed=10&bearing=90&accuracy=5"
+Invoke-RestMethod "http://localhost:3000/api/tracking/osmand?id=demo-phone-token&lat=44.201500&lon=17.907200&timestamp=1766400000&speed=10&bearing=90&accuracy=5"
 ```
 
 Simulator jedne tačke, uz pokrenut API:
@@ -37,9 +50,11 @@ Simulator jedne tačke, uz pokrenut API:
 npm run simulate
 ```
 
-Tačka simulatora ima `source=simulator` i na karti nosi oznaku demonstracijske lokacije. Token simulatora je `demo-sim-token`.
+Tačka simulatora ima `source=simulator` i na karti nosi oznaku demonstracijske lokacije. Token simulatora je `demo-sim-token`. Prijem bez tokena je 401. Nevezan uređaj je 422 `DEVICE_UNBOUND`.
 
-Karta na početnoj stranici crta posljednju tačku. Atribucija OpenStreetMapa je na karti.
+Seed upisuje linije A i B, sedam stajališta u Zenici, tri autobusa, dva vozača i polaske A1 u 08:00 i 09:00.
+
+Karta na početnoj stranici crta posljednju tačku. Atribucija OpenStreetMapa je na karti. Javna stranica ima traku da su podaci demonstracijski.
 
 Zaustavljanje baze: `npm run db:down`. Volume s podacima ostaje. `docker compose down -v` briše i podatke.
 
