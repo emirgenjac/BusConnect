@@ -14,9 +14,12 @@ Ovaj dokument je radni plan za kod. Elaborat (`docs/BusConnect-elaborat-i-plan.p
 | T01.4 Leaflet marker | 3 | da, urađeno |
 | T01.3 simulator | 2 | da, urađeno |
 | T02.1 puna šema | 5 | da, urađeno |
-| **Implementacija do sada** | **23** | **23 / 140** |
+| T02.2 seed | 4 | da, urađeno |
+| T02.3 oznaka dema | 1 | da, urađeno |
+| T02.4 indeksi | 2 | da, urađeno |
+| **Implementacija do sada** | **30** | **30 / 140** |
 
-Ostaje **117 sati** implementacije. Sljedeći task je T02.2, seed (4 h).
+Ostaje **110 sati** implementacije. Sljedeći task je T03.1, prijava (3 h).
 
 ## Šta se gradi
 
@@ -196,13 +199,13 @@ Demonstracijske lozinke, namjerno slabe: `dispecer@demo.local` / `demo-dispecer`
 
 | Šifra | Naziv | Širina | Dužina |
 | --- | --- | ---: | ---: |
-| CEN | Centar | 43.8590 | 18.4130 |
-| SKO | Škola | 43.8670 | 18.4210 |
-| TRZ | Tržnica | 43.8560 | 18.4310 |
-| MOS | Most | 43.8480 | 18.4400 |
-| PRG | Prigrad | 43.8400 | 18.4550 |
-| KOL | Kolodvor | 43.8605 | 18.3990 |
-| NAS | Naselje | 43.8720 | 18.4080 |
+| CEN | Centar | 44.2034 | 17.9078 |
+| SKO | Škola | 44.2082 | 17.9135 |
+| TRZ | Tržnica | 44.1996 | 17.9148 |
+| MOS | Most | 44.1954 | 17.9212 |
+| PRG | Prigrad | 44.1888 | 17.9294 |
+| KOL | Kolodvor | 44.2011 | 17.8992 |
+| NAS | Naselje | 44.2116 | 17.9014 |
 
 | Linija | Smjer | Redoslijed |
 | --- | --- | --- |
@@ -282,9 +285,9 @@ Uska šema: bus, device, position. Puna šema je faza 2, migracijom nad istom ba
 | ID | Zadatak | h | Zavisi | Gotovo kad |
 | --- | --- | ---: | --- | --- |
 | T02.1 | Puna šema i migracija | 5 | T01.1 | Sve tabele i jedinstvenosti postoje — urađeno |
-| T02.2 | Seed, uključujući polaske 08:00 i 09:00 | 4 | T02.1 | 2 linije, 7 stajališta, 3 autobusa, 2 vozača |
-| T02.3 | Oznaka demonstracijskih podataka u seedu i na traci | 1 | T02.2 | Traka je vidljiva na javnoj stranici |
-| T02.4 | Indeksi iz modela | 2 | T02.1 | Dupli redoslijed i dupla dodjela padaju u bazi |
+| T02.2 | Seed, uključujući polaske 08:00 i 09:00 | 4 | T02.1 | 2 linije, 7 stajališta, 3 autobusa, 2 vozača — urađeno |
+| T02.3 | Oznaka demonstracijskih podataka u seedu i na traci | 1 | T02.2 | Traka je vidljiva na javnoj stranici — urađeno |
+| T02.4 | Indeksi iz modela | 2 | T02.1 | Dupli redoslijed i dupla dodjela padaju u bazi — urađeno |
 
 ### Faza 3 — pristup (8 h)
 
@@ -406,4 +409,4 @@ Poznata ograničenja koja predaja ponavlja: jedan prevoznik i ručni raspored; n
 
 ## Sljedeći task
 
-T02.2 — seed, uključujući polaske 08:00 i 09:00.
+T03.1 — prijava, httpOnly JWT kolačić, odjava.

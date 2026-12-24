@@ -63,6 +63,9 @@ export function Pocetna() {
 
   return (
     <main className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
+      <p className="bg-amber-100 px-4 py-2 text-sm text-amber-950">
+        Demonstracijski podaci. Nazivi i koordinate stajališta su izmišljeni i nisu službeni podaci prevoznika.
+      </p>
       <header className="border-b border-slate-200 bg-white px-4 py-3">
         <p className="text-xs font-semibold tracking-wide text-amber-800">STEM LABS</p>
         <h1 className="text-xl font-semibold">BusConnect — GPS spike</h1>
@@ -78,7 +81,7 @@ export function Pocetna() {
         <MapContainer
           center={center}
           zoom={14}
-          className="h-[calc(100vh-6.5rem)] w-full"
+          className="h-[calc(100vh-9rem)] w-full"
           scrollWheelZoom
         >
           <TileLayer
