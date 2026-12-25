@@ -20,9 +20,10 @@ Ovaj dokument je radni plan za kod. Elaborat (`docs/BusConnect-elaborat-i-plan.p
 | T03.1 prijava | 3 | da, urađeno |
 | T03.2 uloge | 3 | da, urađeno |
 | T03.3 token uređaja | 2 | da, urađeno |
-| **Implementacija do sada** | **38** | **38 / 140** |
+| T04.1 CRUD autobusa | 2 | da, urađeno |
+| **Implementacija do sada** | **40** | **40 / 140** |
 
-Ostaje **102 sata** implementacije. Sljedeći task je T04.1, CRUD autobusa (2 h).
+Ostaje **100 sati** implementacije. Sljedeći task je T04.2, CRUD vozača (3 h).
 
 ## Šta se gradi
 
@@ -304,7 +305,7 @@ Uska šema: bus, device, position. Puna šema je faza 2, migracijom nad istom ba
 
 | ID | Zadatak | h | Zavisi | Gotovo kad |
 | --- | --- | ---: | --- | --- |
-| T04.1 | CRUD autobusa | 2 | T03.2 | Novi autobus je u listi |
+| T04.1 | CRUD autobusa | 2 | T03.2 | Novi autobus je u listi — urađeno |
 | T04.2 | CRUD vozača, profil uz nalog | 3 | T03.2 | Vozač se može prijaviti |
 | T04.3 | CRUD linija i smjerova | 3 | T03.2 | Linija ima dva smjera |
 | T04.4 | CRUD stajališta s koordinatama | 2 | T03.2 | Koordinate se čuvaju i vraćaju |
@@ -412,4 +413,4 @@ Poznata ograničenja koja predaja ponavlja: jedan prevoznik i ručni raspored; n
 
 ## Sljedeći task
 
-T04.1 — CRUD autobusa.
+T04.2 — CRUD vozača, profil uz nalog.

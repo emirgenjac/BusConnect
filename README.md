@@ -2,7 +2,7 @@
 
 Prototip za praćenje autobusa, raspored vozila i javni red vožnje. Radni plan je u `docs/plan-implementacije.md`.
 
-Faza 3 je gotova: prijava seed nalogom, httpOnly JWT kolačić, uloge i token uređaja.
+Faza 3 je gotova: prijava seed nalogom, httpOnly JWT kolačić, uloge i token uređaja. T04.1 je gotov: dispečer može dodati, izmijeniti i obrisati autobus.
 
 ## Šta treba
 
@@ -34,7 +34,7 @@ Nalozi iz seeda:
 
 Prijava je na `http://localhost:5173/prijava`. Sesija je JWT u httpOnly kolačiću, 12 sati. `GET /api/auth/me` vraća ime i ulogu, bez hash-a lozinke.
 
-Vozač na `GET /api/buses` dobija 403. Dispečer vidi autobuse i može kreirati uređaj. Token uređaja se prikaže jednom; u bazi je SHA-256.
+Vozač na `GET /api/buses` dobija 403. Dispečer vidi autobuse, može ih dodati, izmijeniti i obrisati, i može kreirati uređaj. Token uređaja se prikaže jednom; u bazi je SHA-256. Brisanje autobusa pada ako autobus ima uređaje, dodjele ili mjerenja.
 
 ## GPS
 
