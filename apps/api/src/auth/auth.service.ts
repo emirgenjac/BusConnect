@@ -15,8 +15,12 @@ export class AuthService {
     const normalized = email.trim().toLowerCase();
     const user = await this.prisma.user.findUnique({
       where: { email: normalized },
+      include: { driver: true },
     });
     if (!user || !user.active) {
+      throw new UnauthorizedException("Prijava nije uspjela");
+    }
+    if (user.role === "driver" && (!user.driver || !user.driver.active)) {
       throw new UnauthorizedException("Prijava nije uspjela");
     }
 
@@ -43,8 +47,12 @@ export class AuthService {
 
     const user = await this.prisma.user.findUnique({
       where: { id: payload.sub },
+      include: { driver: true },
     });
     if (!user || !user.active) {
+      throw new UnauthorizedException("Sesija nije važeća");
+    }
+    if (user.role === "driver" && (!user.driver || !user.driver.active)) {
       throw new UnauthorizedException("Sesija nije važeća");
     }
     return this.toSession(user);

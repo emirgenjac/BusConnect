@@ -36,8 +36,16 @@ export function AppShell({
                   to={homeFor(user.role)}
                   className="hidden rounded-full px-3 py-1.5 text-sm font-medium text-navy hover:bg-sand sm:inline"
                 >
-                  {user.role === "driver" ? "Vozač" : "Dispečer"}
+                  {user.role === "driver" ? "Vozač" : "Autobusi"}
                 </Link>
+                {user.role !== "driver" ? (
+                  <Link
+                    to="/dispecer/vozaci"
+                    className="rounded-full px-3 py-1.5 text-sm font-medium text-navy hover:bg-sand"
+                  >
+                    Vozači
+                  </Link>
+                ) : null}
                 <span className="hidden text-sm text-navy/70 md:inline">{user.name}</span>
                 <button
                   className="rounded-full border border-line bg-white px-3 py-1.5 text-sm font-medium hover:bg-sand"
