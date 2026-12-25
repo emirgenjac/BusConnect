@@ -39,12 +39,20 @@ export function AppShell({
                   {user.role === "driver" ? "Vozač" : "Autobusi"}
                 </Link>
                 {user.role !== "driver" ? (
-                  <Link
-                    to="/dispecer/vozaci"
-                    className="rounded-full px-3 py-1.5 text-sm font-medium text-navy hover:bg-sand"
-                  >
-                    Vozači
-                  </Link>
+                  <>
+                    <Link
+                      to="/dispecer/vozaci"
+                      className="rounded-full px-3 py-1.5 text-sm font-medium text-navy hover:bg-sand"
+                    >
+                      Vozači
+                    </Link>
+                    <Link
+                      to="/dispecer/linije"
+                      className="rounded-full px-3 py-1.5 text-sm font-medium text-navy hover:bg-sand"
+                    >
+                      Linije
+                    </Link>
+                  </>
                 ) : null}
                 <span className="hidden text-sm text-navy/70 md:inline">{user.name}</span>
                 <button

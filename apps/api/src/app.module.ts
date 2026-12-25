@@ -4,6 +4,7 @@ import { AuthModule } from "./auth/auth.module";
 import { DevicesModule } from "./devices/devices.module";
 import { FleetModule } from "./fleet/fleet.module";
 import { HealthController } from "./health/health.controller";
+import { NetworkModule } from "./network/network.module";
 import { PrismaModule } from "./prisma/prisma.module";
 import { TrackingModule } from "./tracking/tracking.module";
 
@@ -17,6 +18,7 @@ import { TrackingModule } from "./tracking/tracking.module";
     AuthModule,
     DevicesModule,
     FleetModule,
+    NetworkModule,
     TrackingModule,
   ],
   controllers: [HealthController],

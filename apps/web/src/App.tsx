@@ -2,6 +2,7 @@ import { Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./auth";
 import { RequireRole } from "./components/RequireRole";
 import { DispecerPocetna } from "./pages/dispecer/Pocetna";
+import { Linije } from "./pages/dispecer/Linije";
 import { Vozaci } from "./pages/dispecer/Vozaci";
 import { Pocetna } from "./pages/javno/Pocetna";
 import { Prijava } from "./pages/Prijava";
@@ -26,6 +27,14 @@ export function App() {
           element={
             <RequireRole roles={["admin", "dispatcher"]}>
               <Vozaci />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/dispecer/linije"
+          element={
+            <RequireRole roles={["admin", "dispatcher"]}>
+              <Linije />
             </RequireRole>
           }
         />

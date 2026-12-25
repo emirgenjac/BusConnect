@@ -22,9 +22,10 @@ Ovaj dokument je radni plan za kod. Elaborat (`docs/BusConnect-elaborat-i-plan.p
 | T03.3 token uređaja | 2 | da, urađeno |
 | T04.1 CRUD autobusa | 2 | da, urađeno |
 | T04.2 CRUD vozača | 3 | da, urađeno |
-| **Implementacija do sada** | **43** | **43 / 140** |
+| T04.3 CRUD linija i smjerova | 3 | da, urađeno |
+| **Implementacija do sada** | **46** | **46 / 140** |
 
-Ostaje **97 sati** implementacije. Sljedeći task je T04.3, CRUD linija i smjerova (3 h).
+Ostaje **94 sata** implementacije. Sljedeći task je T04.4, CRUD stajališta (2 h).
 
 ## Šta se gradi
 
@@ -308,7 +309,7 @@ Uska šema: bus, device, position. Puna šema je faza 2, migracijom nad istom ba
 | --- | --- | ---: | --- | --- |
 | T04.1 | CRUD autobusa | 2 | T03.2 | Novi autobus je u listi — urađeno |
 | T04.2 | CRUD vozača, profil uz nalog | 3 | T03.2 | Vozač se može prijaviti — urađeno |
-| T04.3 | CRUD linija i smjerova | 3 | T03.2 | Linija ima dva smjera |
+| T04.3 | CRUD linija i smjerova | 3 | T03.2 | Linija ima dva smjera — urađeno |
 | T04.4 | CRUD stajališta s koordinatama | 2 | T03.2 | Koordinate se čuvaju i vraćaju |
 | T04.5 | Redoslijed stajališta na smjeru | 3 | T04.3, T04.4 | Sequence je jedinstven, stajalište se ne ponavlja |
 | T04.6 | Karta stajališta u dispečerskom prikazu | 3 | T04.4 | Markeri imaju naziv i OSM atribuciju |
@@ -414,4 +415,4 @@ Poznata ograničenja koja predaja ponavlja: jedan prevoznik i ručni raspored; n
 
 ## Sljedeći task
 
-T04.3 — CRUD linija i smjerova.
+T04.4 — CRUD stajališta s koordinatama.
