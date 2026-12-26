@@ -12,6 +12,10 @@ export type DirectionWrite = {
   active?: boolean;
 };
 
+export type DirectionStopsWrite = {
+  stopIds?: unknown;
+};
+
 const directionInclude = {
   line: {
     select: { id: true, code: true, name: true },
@@ -70,6 +74,64 @@ export class DirectionsService {
       include: directionInclude,
     });
     return this.toPublic(direction);
+  }
+
+  async listStops(id: string) {
+    await this.ensureDirection(id);
+    return this.publicStops(id);
+  }
+
+  async replaceStops(id: string, input: DirectionStopsWrite) {
+    await this.ensureDirection(id);
+    const stopIds = this.parseStopIds(input.stopIds);
+    await this.ensureStopsExist(stopIds);
+
+    await this.prisma.$transaction(async (tx) => {
+      const existing = await tx.directionStop.findMany({
+        where: { directionId: id },
+        include: { _count: { select: { stopTimes: true } } },
+      });
+      const keep = new Set(stopIds);
+      const removing = existing.filter((row) => !keep.has(row.stopId));
+      if (removing.some((row) => row._count.stopTimes > 0)) {
+        throw new ConflictException(
+          "Stajalište se ne može skinuti sa smjera jer ima planirana vremena",
+        );
+      }
+      if (removing.length > 0) {
+        await tx.directionStop.deleteMany({
+          where: { id: { in: removing.map((row) => row.id) } },
+        });
+      }
+
+      const remaining = existing.filter((row) => keep.has(row.stopId));
+      for (const [index, row] of remaining.entries()) {
+        await tx.directionStop.update({
+          where: { id: row.id },
+          data: { sequence: -(index + 1) },
+        });
+      }
+
+      const remainingByStop = new Map(
+        remaining.map((row) => [row.stopId, row]),
+      );
+      for (const [index, stopId] of stopIds.entries()) {
+        const sequence = index + 1;
+        const current = remainingByStop.get(stopId);
+        if (current) {
+          await tx.directionStop.update({
+            where: { id: current.id },
+            data: { sequence },
+          });
+        } else {
+          await tx.directionStop.create({
+            data: { directionId: id, stopId, sequence },
+          });
+        }
+      }
+    });
+
+    return this.publicStops(id);
   }
 
   async remove(id: string) {
@@ -139,6 +201,73 @@ export class DirectionsService {
     if (existing) {
       throw new ConflictException("Smjer s tim nazivom već postoji na liniji");
     }
+  }
+
+  private async ensureDirection(id: string) {
+    const direction = await this.prisma.direction.findUnique({ where: { id } });
+    if (!direction) {
+      throw new NotFoundException("Smjer nije pronađen");
+    }
+    return direction;
+  }
+
+  private parseStopIds(value: unknown) {
+    if (!Array.isArray(value)) {
+      throw new BadRequestException("Redoslijed stajališta mora biti lista");
+    }
+    const stopIds = value.map((item) =>
+      typeof item === "string" ? item.trim() : "",
+    );
+    if (stopIds.some((stopId) => !stopId)) {
+      throw new BadRequestException("Svako stajalište mora imati identifikator");
+    }
+    if (new Set(stopIds).size !== stopIds.length) {
+      throw new ConflictException("Stajalište se na smjeru ne smije ponoviti");
+    }
+    return stopIds;
+  }
+
+  private async ensureStopsExist(stopIds: string[]) {
+    if (stopIds.length === 0) {
+      return;
+    }
+    const found = await this.prisma.stop.findMany({
+      where: { id: { in: stopIds } },
+      select: { id: true },
+    });
+    if (found.length !== stopIds.length) {
+      throw new NotFoundException("Stajalište nije pronađeno");
+    }
+  }
+
+  private async publicStops(directionId: string) {
+    const rows = await this.prisma.directionStop.findMany({
+      where: { directionId },
+      orderBy: { sequence: "asc" },
+      include: {
+        stop: {
+          select: {
+            id: true,
+            code: true,
+            name: true,
+            latitude: true,
+            longitude: true,
+          },
+        },
+      },
+    });
+    return {
+      directionId,
+      stops: rows.map((row) => ({
+        id: row.id,
+        stopId: row.stop.id,
+        sequence: row.sequence,
+        code: row.stop.code,
+        name: row.stop.name,
+        latitude: Number(row.stop.latitude),
+        longitude: Number(row.stop.longitude),
+      })),
+    };
   }
 
   private toPublic(direction: {

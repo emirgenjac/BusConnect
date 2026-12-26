@@ -2,7 +2,7 @@
 
 Prototip za praćenje autobusa, raspored vozila i javni red vožnje. Radni plan je u `docs/plan-implementacije.md`.
 
-Faza 3 je gotova: prijava seed nalogom, httpOnly JWT kolačić, uloge i token uređaja. T04.1–T04.4 su gotovi: dispečer vodi autobuse, vozače, linije, smjerove i stajališta.
+Faza 3 je gotova: prijava seed nalogom, httpOnly JWT kolačić, uloge i token uređaja. T04.1–T04.5 su gotovi: dispečer vodi autobuse, vozače, linije, smjerove, stajališta i redoslijed stajališta na smjeru.
 
 ## Šta treba
 
@@ -34,7 +34,7 @@ Nalozi iz seeda:
 
 Prijava je na `http://localhost:5173/prijava`. Sesija je JWT u httpOnly kolačiću, 12 sati. `GET /api/auth/me` vraća ime i ulogu, bez hash-a lozinke.
 
-Vozač na `GET /api/buses`, `GET /api/drivers`, `GET /api/lines`, `GET /api/directions` i `GET /api/stops` dobija 403. Dispečer vodi autobuse, vozače, linije, smjerove i stajališta, i može kreirati uređaj. Token uređaja se prikaže jednom; u bazi je SHA-256. Lozinka vozača se hešira i ne vraća se u API-ju. Koordinate stajališta se čuvaju i vraćaju. Brisanje autobusa pada ako autobus ima uređaje, dodjele ili mjerenja. Brisanje vozača pada ako ima dodjele. Brisanje linije pada ako ima smjerove. Brisanje smjera pada ako ima stajališta ili polaske. Brisanje stajališta pada ako je na smjeru.
+Vozač na `GET /api/buses`, `GET /api/drivers`, `GET /api/lines`, `GET /api/directions` i `GET /api/stops` dobija 403. Dispečer vodi autobuse, vozače, linije, smjerove i stajališta, i može kreirati uređaj. Token uređaja se prikaže jednom; u bazi je SHA-256. Lozinka vozača se hešira i ne vraća se u API-ju. Koordinate stajališta se čuvaju i vraćaju. `PUT /api/directions/:id/stops` snima cijeli redoslijed odjednom: sequence kreće od 1, isto stajalište se na smjeru ne ponavlja. Brisanje autobusa pada ako autobus ima uređaje, dodjele ili mjerenja. Brisanje vozača pada ako ima dodjele. Brisanje linije pada ako ima smjerove. Brisanje smjera pada ako ima stajališta ili polaske. Brisanje stajališta pada ako je na smjeru.
 
 ## GPS
 
