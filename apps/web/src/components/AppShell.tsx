@@ -52,6 +52,12 @@ export function AppShell({
                     >
                       Linije
                     </Link>
+                    <Link
+                      to="/dispecer/stajalista"
+                      className="rounded-full px-3 py-1.5 text-sm font-medium text-navy hover:bg-sand"
+                    >
+                      Stajališta
+                    </Link>
                   </>
                 ) : null}
                 <span className="hidden text-sm text-navy/70 md:inline">{user.name}</span>
