@@ -6,6 +6,7 @@ import { FleetModule } from "./fleet/fleet.module";
 import { HealthController } from "./health/health.controller";
 import { NetworkModule } from "./network/network.module";
 import { PrismaModule } from "./prisma/prisma.module";
+import { ScheduleModule } from "./schedule/schedule.module";
 import { TrackingModule } from "./tracking/tracking.module";
 
 @Module({
@@ -19,6 +20,7 @@ import { TrackingModule } from "./tracking/tracking.module";
     DevicesModule,
     FleetModule,
     NetworkModule,
+    ScheduleModule,
     TrackingModule,
   ],
   controllers: [HealthController],

@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { api, ApiError } from "../../api";
 import { AppShell } from "../../components/AppShell";
+import { StopMap } from "../../components/StopMap";
 
 type Direction = {
   id: string;
@@ -20,6 +21,8 @@ type Stop = {
   id: string;
   code: string;
   name: string;
+  latitude: number;
+  longitude: number;
 };
 
 type OrderedStop = {
@@ -27,6 +30,8 @@ type OrderedStop = {
   sequence: number;
   code: string;
   name: string;
+  latitude: number;
+  longitude: number;
 };
 
 type DirectionStops = {
@@ -159,6 +164,8 @@ export function Linije() {
         sequence: current.length + 1,
         code: stop.code,
         name: stop.name,
+        latitude: stop.latitude,
+        longitude: stop.longitude,
       },
     ]);
     const nextUnused = catalog.find(
@@ -291,8 +298,8 @@ export function Linije() {
         <div className="space-y-4">
           <p className="text-sm text-navy/70">
             Linija A već ima dva smjera. Na svakom smjeru redoslijed stajališta
-            ide od 1, a isto stajalište se ne ponavlja. Karta tačaka dolazi
-            kasnije.
+            ide od 1, a isto stajalište se ne ponavlja. Karta pokazuje tačke
+            izabranog smjera.
           </p>
           {lines.map((line) => (
             <article
@@ -497,6 +504,19 @@ export function Linije() {
             Sequence kreće od 1. Gore i dolje mijenjaju redoslijed, a snimanje
             šalje cijelu listu odjednom.
           </p>
+          <div className="mt-4">
+            <StopMap
+              stops={orderedStops.map((stop) => ({
+                id: stop.stopId,
+                code: stop.code,
+                name: stop.name,
+                latitude: stop.latitude,
+                longitude: stop.longitude,
+                sequence: stop.sequence,
+              }))}
+              emptyText="Nema stajališta na smjeru."
+            />
+          </div>
           <ol className="mt-4 divide-y divide-line rounded-xl border border-line">
             {orderedStops.length === 0 ? (
               <li className="px-3 py-2 text-sm text-navy/60">Nema stajališta na smjeru.</li>
