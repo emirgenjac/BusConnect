@@ -19,6 +19,10 @@ export type DepartureWrite = {
   plannedEnd?: string;
 };
 
+export type StopTimesWrite = {
+  stopTimes?: unknown;
+};
+
 const departureInclude = {
   direction: {
     select: {
@@ -27,8 +31,17 @@ const departureInclude = {
       line: { select: { id: true, code: true, name: true } },
     },
   },
-  _count: {
-    select: { stopTimes: true },
+  stopTimes: {
+    orderBy: { directionStop: { sequence: "asc" as const } },
+    include: {
+      directionStop: {
+        select: {
+          id: true,
+          sequence: true,
+          stop: { select: { id: true, code: true, name: true } },
+        },
+      },
+    },
   },
   assignment: { select: { id: true } },
   trip: { select: { id: true } },
@@ -73,24 +86,77 @@ export class DeparturesService {
   async update(id: string, input: DepartureWrite) {
     const existing = await this.prisma.plannedDeparture.findUnique({
       where: { id },
+      include: { _count: { select: { stopTimes: true } } },
     });
     if (!existing) {
       throw new NotFoundException("Polazak nije pronađen");
     }
     const data = await this.parseUpdate(input, existing);
+    if (
+      data.directionId &&
+      data.directionId !== existing.directionId &&
+      existing._count.stopTimes > 0
+    ) {
+      throw new ConflictException(
+        "Smjer se ne može mijenjati dok polazak ima vremena po stajalištu",
+      );
+    }
     const departure = await this.prisma.plannedDeparture.update({
       where: { id },
       data,
       include: departureInclude,
     });
-    return this.toPublic(departure);
+    if (data.plannedStart || data.plannedEnd || data.serviceDate) {
+      await this.ensureExistingTimesFit(departure);
+    }
+    return this.get(id);
+  }
+
+  async listStopTimes(id: string) {
+    const departure = await this.get(id);
+    return {
+      departureId: departure.id,
+      stopTimes: departure.stopTimes,
+    };
+  }
+
+  async replaceStopTimes(id: string, input: StopTimesWrite) {
+    const departure = await this.prisma.plannedDeparture.findUnique({
+      where: { id },
+    });
+    if (!departure) {
+      throw new NotFoundException("Polazak nije pronađen");
+    }
+    const directionStops = await this.prisma.directionStop.findMany({
+      where: { directionId: departure.directionId },
+      orderBy: { sequence: "asc" },
+    });
+    const times = this.parseStopTimes(
+      input.stopTimes,
+      formatServiceDate(departure.serviceDate),
+    );
+    this.ensureCompleteTimes(directionStops, times, departure);
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.plannedStopTime.deleteMany({ where: { plannedDepartureId: id } });
+      if (times.length > 0) {
+        await tx.plannedStopTime.createMany({
+          data: times.map((item) => ({
+            plannedDepartureId: id,
+            directionStopId: item.directionStopId,
+            plannedTime: item.plannedTime,
+          })),
+        });
+      }
+    });
+
+    return this.listStopTimes(id);
   }
 
   async remove(id: string) {
     const departure = await this.prisma.plannedDeparture.findUnique({
       where: { id },
       include: {
-        _count: { select: { stopTimes: true } },
         assignment: { select: { id: true } },
         trip: { select: { id: true } },
       },
@@ -98,12 +164,15 @@ export class DeparturesService {
     if (!departure) {
       throw new NotFoundException("Polazak nije pronađen");
     }
-    if (departure._count.stopTimes > 0 || departure.assignment || departure.trip) {
+    if (departure.assignment || departure.trip) {
       throw new ConflictException(
-        "Polazak se ne može obrisati jer ima vremena, dodjelu ili vožnju",
+        "Polazak se ne može obrisati jer ima dodjelu ili vožnju",
       );
     }
-    await this.prisma.plannedDeparture.delete({ where: { id } });
+    await this.prisma.$transaction(async (tx) => {
+      await tx.plannedStopTime.deleteMany({ where: { plannedDepartureId: id } });
+      await tx.plannedDeparture.delete({ where: { id } });
+    });
     return { ok: true };
   }
 
@@ -210,6 +279,104 @@ export class DeparturesService {
     }
   }
 
+  private parseStopTimes(value: unknown, serviceDate: string) {
+    if (!Array.isArray(value)) {
+      throw new BadRequestException("Vremena po stajalištu moraju biti lista");
+    }
+    return value.map((item) => {
+      if (!item || typeof item !== "object") {
+        throw new BadRequestException("Svako vrijeme mora imati stajalište smjera");
+      }
+      const row = item as { directionStopId?: unknown; plannedTime?: unknown };
+      const directionStopId =
+        typeof row.directionStopId === "string" ? row.directionStopId.trim() : "";
+      const plannedTime =
+        typeof row.plannedTime === "string" ? row.plannedTime.trim() : "";
+      if (!directionStopId) {
+        throw new BadRequestException("Svako vrijeme mora imati stajalište smjera");
+      }
+      if (!plannedTime) {
+        throw new BadRequestException("Vrijeme stajališta je obavezno");
+      }
+      const instant = parsePlanInstant(serviceDate, plannedTime);
+      if (!instant) {
+        throw new BadRequestException("Vrijeme stajališta nije ispravno");
+      }
+      return { directionStopId, plannedTime: instant };
+    });
+  }
+
+  private ensureCompleteTimes(
+    directionStops: { id: string; sequence: number }[],
+    times: { directionStopId: string; plannedTime: Date }[],
+    departure: { plannedStart: Date; plannedEnd: Date },
+  ) {
+    if (times.length !== directionStops.length) {
+      throw new BadRequestException(
+        "Svako stajalište smjera mora imati jedno vrijeme",
+      );
+    }
+    const byStop = new Map(times.map((item) => [item.directionStopId, item]));
+    if (byStop.size !== times.length) {
+      throw new ConflictException("Stajalište smjera ne smije imati dva vremena");
+    }
+    let previous: Date | null = null;
+    for (const [index, stop] of directionStops.entries()) {
+      const item = byStop.get(stop.id);
+      if (!item) {
+        throw new BadRequestException(
+          "Svako stajalište smjera mora imati jedno vrijeme",
+        );
+      }
+      if (index === 0 && item.plannedTime.getTime() !== departure.plannedStart.getTime()) {
+        throw new BadRequestException(
+          "Vrijeme prvog stajališta mora biti jednako početku polaska",
+        );
+      }
+      if (
+        item.plannedTime.getTime() < departure.plannedStart.getTime() ||
+        item.plannedTime.getTime() > departure.plannedEnd.getTime()
+      ) {
+        throw new BadRequestException(
+          "Vrijeme stajališta mora biti unutar intervala polaska",
+        );
+      }
+      if (previous && item.plannedTime.getTime() < previous.getTime()) {
+        throw new BadRequestException(
+          "Vremena stajališta moraju ići redom, bez vraćanja unazad",
+        );
+      }
+      previous = item.plannedTime;
+    }
+  }
+
+  private async ensureExistingTimesFit(departure: {
+    id: string;
+    plannedStart: Date;
+    plannedEnd: Date;
+    stopTimes: { plannedTime: Date; directionStop: { sequence: number } }[];
+  }) {
+    if (departure.stopTimes.length === 0) {
+      return;
+    }
+    const first = departure.stopTimes[0];
+    if (first.plannedTime.getTime() !== departure.plannedStart.getTime()) {
+      throw new BadRequestException(
+        "Vrijeme prvog stajališta mora biti jednako početku polaska",
+      );
+    }
+    for (const item of departure.stopTimes) {
+      if (
+        item.plannedTime.getTime() < departure.plannedStart.getTime() ||
+        item.plannedTime.getTime() > departure.plannedEnd.getTime()
+      ) {
+        throw new BadRequestException(
+          "Vrijeme stajališta mora biti unutar intervala polaska",
+        );
+      }
+    }
+  }
+
   private toPublic(departure: {
     id: string;
     directionId: string;
@@ -222,6 +389,15 @@ export class DeparturesService {
       name: string;
       line: { id: string; code: string; name: string };
     };
+    stopTimes: {
+      id: string;
+      plannedTime: Date;
+      directionStop: {
+        id: string;
+        sequence: number;
+        stop: { id: string; code: string; name: string };
+      };
+    }[];
   }) {
     return {
       id: departure.id,
@@ -234,6 +410,15 @@ export class DeparturesService {
       plannedStart: departure.plannedStart.toISOString(),
       plannedEnd: departure.plannedEnd.toISOString(),
       status: departure.status,
+      stopTimes: departure.stopTimes.map((item) => ({
+        id: item.id,
+        directionStopId: item.directionStop.id,
+        sequence: item.directionStop.sequence,
+        stopId: item.directionStop.stop.id,
+        code: item.directionStop.stop.code,
+        name: item.directionStop.stop.name,
+        plannedTime: item.plannedTime.toISOString(),
+      })),
     };
   }
 }

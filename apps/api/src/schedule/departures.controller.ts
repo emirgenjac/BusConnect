@@ -6,6 +6,7 @@ import {
   Param,
   Patch,
   Post,
+  Put,
   Query,
   UseGuards,
 } from "@nestjs/common";
@@ -15,6 +16,7 @@ import { RolesGuard } from "../auth/roles.guard";
 import {
   DeparturesService,
   type DepartureWrite,
+  type StopTimesWrite,
 } from "./departures.service";
 
 @Controller("departures")
@@ -26,6 +28,16 @@ export class DeparturesController {
   @Get()
   list(@Query("date") date?: string) {
     return this.departures.list(date);
+  }
+
+  @Get(":id/stop-times")
+  listStopTimes(@Param("id") id: string) {
+    return this.departures.listStopTimes(id);
+  }
+
+  @Put(":id/stop-times")
+  replaceStopTimes(@Param("id") id: string, @Body() body: StopTimesWrite) {
+    return this.departures.replaceStopTimes(id, body);
   }
 
   @Get(":id")
