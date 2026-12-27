@@ -25,9 +25,10 @@ Ovaj dokument je radni plan za kod. Elaborat (`docs/BusConnect-elaborat-i-plan.p
 | T04.3 CRUD linija i smjerova | 3 | da, urađeno |
 | T04.4 CRUD stajališta | 2 | da, urađeno |
 | T04.5 redoslijed stajališta | 3 | da, urađeno |
-| **Implementacija do sada** | **51** | **51 / 140** |
+| T04.6 karta stajališta | 3 | da, urađeno |
+| **Implementacija do sada** | **54** | **54 / 140** |
 
-Ostaje **89 sati** implementacije. Sljedeći task je T04.6, karta stajališta (3 h).
+Ostaje **86 sati** implementacije. Sljedeći task je T05.1, polazak: datum, početak, kraj (3 h).
 
 ## Šta se gradi
 
@@ -314,7 +315,7 @@ Uska šema: bus, device, position. Puna šema je faza 2, migracijom nad istom ba
 | T04.3 | CRUD linija i smjerova | 3 | T03.2 | Linija ima dva smjera — urađeno |
 | T04.4 | CRUD stajališta s koordinatama | 2 | T03.2 | Koordinate se čuvaju i vraćaju — urađeno |
 | T04.5 | Redoslijed stajališta na smjeru | 3 | T04.3, T04.4 | Sequence je jedinstven, stajalište se ne ponavlja — urađeno |
-| T04.6 | Karta stajališta u dispečerskom prikazu | 3 | T04.4 | Markeri imaju naziv i OSM atribuciju |
+| T04.6 | Karta stajališta u dispečerskom prikazu | 3 | T04.4 | Markeri imaju naziv i OSM atribuciju — urađeno |
 
 ### Faza 5 — plan i preklop (16 h)
 
@@ -417,4 +418,4 @@ Poznata ograničenja koja predaja ponavlja: jedan prevoznik i ručni raspored; n
 
 ## Sljedeći task
 
-T04.6 — karta stajališta u dispečerskom prikazu.
+T05.1 — polazak: datum, početak, kraj.

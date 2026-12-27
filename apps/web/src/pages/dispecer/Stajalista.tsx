@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { api, ApiError } from "../../api";
 import { AppShell } from "../../components/AppShell";
+import { StopMap } from "../../components/StopMap";
 
 type Stop = {
   id: string;
@@ -106,11 +107,18 @@ export function Stajalista() {
         <p className="mb-6 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>
       ) : null}
 
+      <section className="mb-6">
+        <StopMap
+          stops={stops}
+          emptyText="Nema stajališta. Dodaj prvo da se pojavi marker."
+        />
+      </section>
+
       <section className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
         <div>
           <p className="text-sm text-navy/70">
-            Koordinate se čuvaju i vraćaju uz svako stajalište. Karta markera
-            dolazi kasnije. Brisanje prolazi samo ako stajalište nije na smjeru.
+            Svaki marker nosi naziv stajališta. Brisanje prolazi samo ako
+            stajalište nije na smjeru.
           </p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {stops.map((stop) => (
