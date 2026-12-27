@@ -3,6 +3,7 @@ import { AuthProvider } from "./auth";
 import { RequireRole } from "./components/RequireRole";
 import { DispecerPocetna } from "./pages/dispecer/Pocetna";
 import { Linije } from "./pages/dispecer/Linije";
+import { Polasci } from "./pages/dispecer/Polasci";
 import { Stajalista } from "./pages/dispecer/Stajalista";
 import { Vozaci } from "./pages/dispecer/Vozaci";
 import { Pocetna } from "./pages/javno/Pocetna";
@@ -44,6 +45,14 @@ export function App() {
           element={
             <RequireRole roles={["admin", "dispatcher"]}>
               <Stajalista />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/dispecer/polasci"
+          element={
+            <RequireRole roles={["admin", "dispatcher"]}>
+              <Polasci />
             </RequireRole>
           }
         />
