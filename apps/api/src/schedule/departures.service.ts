@@ -23,6 +23,11 @@ export type StopTimesWrite = {
   stopTimes?: unknown;
 };
 
+export type AssignmentWrite = {
+  busId?: string;
+  driverId?: string;
+};
+
 const departureInclude = {
   direction: {
     select: {
@@ -43,8 +48,21 @@ const departureInclude = {
       },
     },
   },
-  assignment: { select: { id: true } },
-  trip: { select: { id: true } },
+  assignment: {
+    select: {
+      id: true,
+      assignedAt: true,
+      bus: { select: { id: true, code: true, plate: true } },
+      driver: {
+        select: {
+          id: true,
+          code: true,
+          user: { select: { name: true } },
+        },
+      },
+    },
+  },
+  trip: { select: { id: true, status: true } },
 } as const;
 
 @Injectable()
@@ -151,6 +169,64 @@ export class DeparturesService {
     });
 
     return this.listStopTimes(id);
+  }
+
+  async assign(id: string, input: AssignmentWrite, assignedById: string) {
+    const departure = await this.prisma.plannedDeparture.findUnique({
+      where: { id },
+      include: {
+        assignment: { select: { id: true } },
+        trip: { select: { id: true } },
+      },
+    });
+    if (!departure) {
+      throw new NotFoundException("Polazak nije pronađen");
+    }
+    if (departure.assignment) {
+      throw new ConflictException("Polazak već ima dodjelu");
+    }
+    const busId = input.busId?.trim();
+    const driverId = input.driverId?.trim();
+    if (!busId) {
+      throw new BadRequestException("Autobus je obavezan");
+    }
+    if (!driverId) {
+      throw new BadRequestException("Vozač je obavezan");
+    }
+    const bus = await this.prisma.bus.findUnique({ where: { id: busId } });
+    if (!bus) {
+      throw new NotFoundException("Autobus nije pronađen");
+    }
+    if (!bus.active) {
+      throw new BadRequestException("Autobus nije aktivan");
+    }
+    const driver = await this.prisma.driver.findUnique({
+      where: { id: driverId },
+    });
+    if (!driver) {
+      throw new NotFoundException("Vozač nije pronađen");
+    }
+    if (!driver.active) {
+      throw new BadRequestException("Vozač nije aktivan");
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.assignment.create({
+        data: {
+          plannedDepartureId: id,
+          busId,
+          driverId,
+          assignedById,
+        },
+      });
+      if (!departure.trip) {
+        await tx.trip.create({
+          data: { plannedDepartureId: id, status: "scheduled" },
+        });
+      }
+    });
+
+    return this.get(id);
   }
 
   async remove(id: string) {
@@ -398,6 +474,13 @@ export class DeparturesService {
         stop: { id: string; code: string; name: string };
       };
     }[];
+    assignment: {
+      id: string;
+      assignedAt: Date;
+      bus: { id: string; code: string; plate: string };
+      driver: { id: string; code: string; user: { name: string } };
+    } | null;
+    trip: { id: string; status: string } | null;
   }) {
     return {
       id: departure.id,
@@ -419,6 +502,21 @@ export class DeparturesService {
         name: item.directionStop.stop.name,
         plannedTime: item.plannedTime.toISOString(),
       })),
+      assignment: departure.assignment
+        ? {
+            id: departure.assignment.id,
+            assignedAt: departure.assignment.assignedAt.toISOString(),
+            busId: departure.assignment.bus.id,
+            busCode: departure.assignment.bus.code,
+            busPlate: departure.assignment.bus.plate,
+            driverId: departure.assignment.driver.id,
+            driverCode: departure.assignment.driver.code,
+            driverName: departure.assignment.driver.user.name,
+          }
+        : null,
+      trip: departure.trip
+        ? { id: departure.trip.id, status: departure.trip.status }
+        : null,
     };
   }
 }
