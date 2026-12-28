@@ -10,11 +10,14 @@ import {
   Query,
   UseGuards,
 } from "@nestjs/common";
+import { CurrentUser } from "../auth/current-user.decorator";
 import { JwtAuthGuard } from "../auth/jwt-auth.guard";
 import { Roles } from "../auth/roles.decorator";
 import { RolesGuard } from "../auth/roles.guard";
+import type { SessionUser } from "../auth/session";
 import {
   DeparturesService,
+  type AssignmentWrite,
   type DepartureWrite,
   type StopTimesWrite,
 } from "./departures.service";
@@ -38,6 +41,15 @@ export class DeparturesController {
   @Put(":id/stop-times")
   replaceStopTimes(@Param("id") id: string, @Body() body: StopTimesWrite) {
     return this.departures.replaceStopTimes(id, body);
+  }
+
+  @Post(":id/assignment")
+  assign(
+    @Param("id") id: string,
+    @Body() body: AssignmentWrite,
+    @CurrentUser() user: SessionUser,
+  ) {
+    return this.departures.assign(id, body, user.id);
   }
 
   @Get(":id")

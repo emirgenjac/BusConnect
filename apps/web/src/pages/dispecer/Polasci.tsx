@@ -30,6 +30,20 @@ type StopTime = {
   plannedTime: string;
 };
 
+type Assignment = {
+  id: string;
+  busId: string;
+  busCode: string;
+  driverId: string;
+  driverCode: string;
+  driverName: string;
+};
+
+type Trip = {
+  id: string;
+  status: string;
+};
+
 type Departure = {
   id: string;
   directionId: string;
@@ -41,6 +55,21 @@ type Departure = {
   plannedEnd: string;
   status: string;
   stopTimes: StopTime[];
+  assignment: Assignment | null;
+  trip: Trip | null;
+};
+
+type BusOption = {
+  id: string;
+  code: string;
+  active: boolean;
+};
+
+type DriverOption = {
+  id: string;
+  code: string;
+  name: string;
+  active: boolean;
 };
 
 type DepartureForm = {
@@ -90,15 +119,25 @@ export function Polasci() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [timesDeparture, setTimesDeparture] = useState<Departure | null>(null);
   const [timeDrafts, setTimeDrafts] = useState<TimeDraft[]>([]);
+  const [assignDeparture, setAssignDeparture] = useState<Departure | null>(null);
+  const [buses, setBuses] = useState<BusOption[]>([]);
+  const [drivers, setDrivers] = useState<DriverOption[]>([]);
+  const [busId, setBusId] = useState("");
+  const [driverId, setDriverId] = useState("");
+  const [overlapResource, setOverlapResource] = useState<"bus" | "driver" | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   async function load(nextDate = date) {
-    const [list, dirs] = await Promise.all([
+    const [list, dirs, busList, driverList] = await Promise.all([
       api<Departure[]>(`/api/departures?date=${nextDate}`),
       api<DirectionOption[]>("/api/directions"),
+      api<BusOption[]>("/api/buses"),
+      api<DriverOption[]>("/api/drivers"),
     ]);
     setDepartures(list);
     setDirections(dirs);
+    setBuses(busList.filter((bus) => bus.active));
+    setDrivers(driverList.filter((driver) => driver.active));
     setForm((current) => ({
       ...current,
       directionId: current.directionId || dirs[0]?.id || "",
@@ -215,6 +254,54 @@ export function Polasci() {
     }
   }
 
+  function overlapLabel(resource: "bus" | "driver") {
+    if (resource === "bus") {
+      const bus = buses.find((item) => item.id === busId);
+      return bus ? `Autobus ${bus.code}` : "Autobus";
+    }
+    const driver = drivers.find((item) => item.id === driverId);
+    return driver ? `Vozač ${driver.code}` : "Vozač";
+  }
+
+  function openAssign(departure: Departure) {
+    setAssignDeparture(departure);
+    setBusId(buses[0]?.id ?? "");
+    setDriverId(drivers[0]?.id ?? "");
+    setOverlapResource(null);
+    setError(null);
+  }
+
+  async function saveAssign(event: FormEvent) {
+    event.preventDefault();
+    if (!assignDeparture) {
+      return;
+    }
+    setError(null);
+    setOverlapResource(null);
+    try {
+      await api(`/api/departures/${assignDeparture.id}/assignment`, {
+        method: "POST",
+        body: JSON.stringify({ busId, driverId }),
+      });
+      setAssignDeparture(null);
+      await load(assignDeparture.serviceDate);
+    } catch (caught) {
+      const resource =
+        caught instanceof ApiError &&
+        caught.body &&
+        typeof caught.body === "object" &&
+        "resource" in caught.body &&
+        (caught.body.resource === "bus" || caught.body.resource === "driver")
+          ? caught.body.resource
+          : null;
+      if (resource) {
+        setOverlapResource(resource);
+        return;
+      }
+      setError(caught instanceof ApiError ? caught.message : "Dodjela nije snimljena");
+    }
+  }
+
   async function onDelete(departure: Departure) {
     if (!window.confirm(`Obrisati polazak ${timeSarajevo(departure.plannedStart)}?`)) {
       return;
@@ -246,8 +333,8 @@ export function Polasci() {
           <div className="flex flex-wrap items-end justify-between gap-3">
             <p className="text-sm text-navy/70">
               Polazak ima lokalni datum, početak i kraj. Svako stajalište smjera
-              dobija jedno vrijeme. Prvo stajalište je jednako početku. Dodjela
-              dolazi kasnije.
+              dobija jedno vrijeme. Prvo stajalište je jednako početku. Jedan
+              polazak ima jednu dodjelu, uz vožnju scheduled.
             </p>
             <label className="text-sm font-medium">
               Datum
@@ -285,6 +372,12 @@ export function Polasci() {
                           .map((item) => `${item.name} ${timeSarajevo(item.plannedTime)}`)
                           .join(" · ")}
                   </p>
+                  <p className="mt-1 text-sm text-navy/70">
+                    {departure.assignment
+                      ? `${departure.assignment.busCode} · ${departure.assignment.driverCode} ${departure.assignment.driverName}`
+                      : "Nema dodjele."}
+                    {departure.trip ? ` · vožnja ${departure.trip.status}` : ""}
+                  </p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     <button
                       className="rounded-full border border-line px-3 py-1 text-sm font-medium hover:bg-sand"
@@ -293,6 +386,15 @@ export function Polasci() {
                     >
                       Vremena
                     </button>
+                    {departure.assignment ? null : (
+                      <button
+                        className="rounded-full border border-line px-3 py-1 text-sm font-medium hover:bg-sand"
+                        type="button"
+                        onClick={() => openAssign(departure)}
+                      >
+                        Dodjela
+                      </button>
+                    )}
                     <button
                       className="rounded-full border border-line px-3 py-1 text-sm font-medium hover:bg-sand"
                       type="button"
@@ -441,6 +543,80 @@ export function Polasci() {
           >
             Sačuvaj vremena
           </button>
+        </form>
+      ) : null}
+
+      {assignDeparture ? (
+        <form
+          className="mt-6 rounded-2xl border border-line bg-white p-5 shadow-[0_10px_30px_rgb(16_36_44_/_0.05)]"
+          onSubmit={saveAssign}
+        >
+          <p className="text-xs font-semibold tracking-[0.16em] text-copper uppercase">
+            Linija {assignDeparture.lineCode}
+          </p>
+          <h2 className="mt-1 font-display text-2xl">
+            Dodjela: {assignDeparture.directionName}
+          </h2>
+          <p className="mt-2 text-sm text-navy/70">
+            Jedan polazak ima jednu dodjelu. Uz dodjelu nastaje vožnja scheduled.
+          </p>
+          {overlapResource ? (
+            <p className="mt-4 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800">
+              Preklop: {overlapLabel(overlapResource)}. Isti resurs već ima
+              polazak u tom intervalu.
+            </p>
+          ) : null}
+          <label className="mt-5 block text-sm font-medium">
+            Autobus
+            <select
+              className="mt-1.5 w-full rounded-xl border border-line bg-paper px-3.5 py-2.5 outline-none ring-copper/30 focus:ring-4"
+              value={busId}
+              onChange={(event) => {
+                setBusId(event.target.value);
+                setOverlapResource(null);
+              }}
+              required
+            >
+              {buses.map((bus) => (
+                <option key={bus.id} value={bus.id}>
+                  {bus.code}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="mt-4 block text-sm font-medium">
+            Vozač
+            <select
+              className="mt-1.5 w-full rounded-xl border border-line bg-paper px-3.5 py-2.5 outline-none ring-copper/30 focus:ring-4"
+              value={driverId}
+              onChange={(event) => {
+                setDriverId(event.target.value);
+                setOverlapResource(null);
+              }}
+              required
+            >
+              {drivers.map((driver) => (
+                <option key={driver.id} value={driver.id}>
+                  {driver.code} · {driver.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="mt-5 flex gap-2">
+            <button
+              className="rounded-xl bg-copper px-4 py-2.5 font-semibold text-white hover:bg-copper-dark"
+              type="submit"
+            >
+              Sačuvaj dodjelu
+            </button>
+            <button
+              className="rounded-xl border border-line px-4 py-2.5 text-sm font-medium hover:bg-sand"
+              type="button"
+              onClick={() => setAssignDeparture(null)}
+            >
+              Odustani
+            </button>
+          </div>
         </form>
       ) : null}
     </AppShell>
