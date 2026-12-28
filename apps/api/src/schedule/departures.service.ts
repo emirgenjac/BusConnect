@@ -4,7 +4,10 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
+import { Prisma } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
+
+type Tx = Pick<PrismaService, "$queryRaw">;
 import {
   formatServiceDate,
   isServiceDate,
@@ -211,6 +214,22 @@ export class DeparturesService {
     }
 
     await this.prisma.$transaction(async (tx) => {
+      await this.lockAssignmentRows(tx, busId, driverId);
+      const overlap = await this.findOverlap(tx, {
+        departureId: id,
+        busId,
+        driverId,
+        plannedStart: departure.plannedStart,
+        plannedEnd: departure.plannedEnd,
+      });
+      if (overlap) {
+        throw new ConflictException({
+          message:
+            overlap === "bus" ? "Preklop: isti autobus" : "Preklop: isti vozač",
+          error: "OVERLAP",
+          resource: overlap,
+        });
+      }
       await tx.assignment.create({
         data: {
           plannedDepartureId: id,
@@ -347,6 +366,59 @@ export class DeparturesService {
       throw new BadRequestException(`${label} nije ispravno vrijeme`);
     }
     return instant;
+  }
+
+  private async lockAssignmentRows(
+    tx: Tx,
+    busId: string,
+    driverId: string,
+  ) {
+    const locks = [
+      { table: "buses" as const, id: busId },
+      { table: "drivers" as const, id: driverId },
+    ].sort((left, right) => left.id.localeCompare(right.id));
+    for (const lock of locks) {
+      if (lock.table === "buses") {
+        await tx.$queryRaw(
+          Prisma.sql`SELECT id FROM buses WHERE id = ${lock.id}::uuid FOR UPDATE`,
+        );
+      } else {
+        await tx.$queryRaw(
+          Prisma.sql`SELECT id FROM drivers WHERE id = ${lock.id}::uuid FOR UPDATE`,
+        );
+      }
+    }
+  }
+
+  private async findOverlap(
+    tx: Tx,
+    input: {
+      departureId: string;
+      busId: string;
+      driverId: string;
+      plannedStart: Date;
+      plannedEnd: Date;
+    },
+  ) {
+    const rows = await tx.$queryRaw<{ bus_id: string; driver_id: string }[]>(
+      Prisma.sql`SELECT a.bus_id::text AS bus_id, a.driver_id::text AS driver_id
+       FROM assignments a
+       JOIN planned_departures d ON d.id = a.planned_departure_id
+       LEFT JOIN trips t ON t.planned_departure_id = d.id
+       WHERE d.id <> ${input.departureId}::uuid
+         AND d.status <> 'cancelled'
+         AND (t.status IS NULL OR t.status <> 'cancelled')
+         AND (a.bus_id = ${input.busId}::uuid OR a.driver_id = ${input.driverId}::uuid)
+         AND d.planned_start < ${input.plannedEnd}
+         AND ${input.plannedStart} < d.planned_end`,
+    );
+    if (rows.some((row) => row.bus_id === input.busId)) {
+      return "bus" as const;
+    }
+    if (rows.some((row) => row.driver_id === input.driverId)) {
+      return "driver" as const;
+    }
+    return null;
   }
 
   private ensureInterval(start: Date, end: Date) {
