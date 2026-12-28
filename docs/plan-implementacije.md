@@ -30,9 +30,10 @@ Ovaj dokument je radni plan za kod. Elaborat (`docs/BusConnect-elaborat-i-plan.p
 | T05.2 vremena po stajalištu | 3 | da, urađeno |
 | T05.3 dodjela i trip scheduled | 3 | da, urađeno |
 | T05.4 preklop R3–R5 | 4 | da, urađeno |
-| **Implementacija do sada** | **67** | **67 / 140** |
+| T05.5 poruka koji resurs | 1 | da, urađeno |
+| **Implementacija do sada** | **68** | **68 / 140** |
 
-Ostaje **73 sata** implementacije. Sljedeći task je T05.5, poruka na formi: koji resurs (1 h).
+Ostaje **72 sata** implementacije. Sljedeći task je T05.6, otkaz oslobađa interval (2 h).
 
 ## Šta se gradi
 
@@ -329,7 +330,7 @@ Uska šema: bus, device, position. Puna šema je faza 2, migracijom nad istom ba
 | T05.2 | Planirana vremena po stajalištu | 3 | T04.5, T05.1 | Svako stajalište smjera ima jedno vrijeme — urađeno |
 | T05.3 | Dodjela, nastaje trip scheduled | 3 | T04.1, T04.2, T05.1 | Jedan polazak, jedna dodjela — urađeno |
 | T05.4 | Preklop R3–R5 u transakciji, 409 | 4 | T05.3 | Primjer ispod prolazi test — urađeno |
-| T05.5 | Poruka na formi: koji resurs | 1 | T05.4 | Vidi se autobus ili vozač |
+| T05.5 | Poruka na formi: koji resurs | 1 | T05.4 | Vidi se autobus ili vozač — urađeno |
 | T05.6 | Otkaz oslobađa interval, R16 | 2 | T05.4 | Otkazan polazak više ne blokira |
 
 Primjer preklopa za T05.4:
@@ -422,4 +423,4 @@ Poznata ograničenja koja predaja ponavlja: jedan prevoznik i ručni raspored; n
 
 ## Sljedeći task
 
-T05.5 — poruka na formi: koji resurs.
+T05.6 — otkaz oslobađa interval, R16.

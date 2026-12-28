@@ -124,6 +124,7 @@ export function Polasci() {
   const [drivers, setDrivers] = useState<DriverOption[]>([]);
   const [busId, setBusId] = useState("");
   const [driverId, setDriverId] = useState("");
+  const [overlapResource, setOverlapResource] = useState<"bus" | "driver" | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   async function load(nextDate = date) {
@@ -253,10 +254,20 @@ export function Polasci() {
     }
   }
 
+  function overlapLabel(resource: "bus" | "driver") {
+    if (resource === "bus") {
+      const bus = buses.find((item) => item.id === busId);
+      return bus ? `Autobus ${bus.code}` : "Autobus";
+    }
+    const driver = drivers.find((item) => item.id === driverId);
+    return driver ? `Vozač ${driver.code}` : "Vozač";
+  }
+
   function openAssign(departure: Departure) {
     setAssignDeparture(departure);
     setBusId(buses[0]?.id ?? "");
     setDriverId(drivers[0]?.id ?? "");
+    setOverlapResource(null);
     setError(null);
   }
 
@@ -266,6 +277,7 @@ export function Polasci() {
       return;
     }
     setError(null);
+    setOverlapResource(null);
     try {
       await api(`/api/departures/${assignDeparture.id}/assignment`, {
         method: "POST",
@@ -274,6 +286,18 @@ export function Polasci() {
       setAssignDeparture(null);
       await load(assignDeparture.serviceDate);
     } catch (caught) {
+      const resource =
+        caught instanceof ApiError &&
+        caught.body &&
+        typeof caught.body === "object" &&
+        "resource" in caught.body &&
+        (caught.body.resource === "bus" || caught.body.resource === "driver")
+          ? caught.body.resource
+          : null;
+      if (resource) {
+        setOverlapResource(resource);
+        return;
+      }
       setError(caught instanceof ApiError ? caught.message : "Dodjela nije snimljena");
     }
   }
@@ -536,12 +560,21 @@ export function Polasci() {
           <p className="mt-2 text-sm text-navy/70">
             Jedan polazak ima jednu dodjelu. Uz dodjelu nastaje vožnja scheduled.
           </p>
+          {overlapResource ? (
+            <p className="mt-4 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800">
+              Preklop: {overlapLabel(overlapResource)}. Isti resurs već ima
+              polazak u tom intervalu.
+            </p>
+          ) : null}
           <label className="mt-5 block text-sm font-medium">
             Autobus
             <select
               className="mt-1.5 w-full rounded-xl border border-line bg-paper px-3.5 py-2.5 outline-none ring-copper/30 focus:ring-4"
               value={busId}
-              onChange={(event) => setBusId(event.target.value)}
+              onChange={(event) => {
+                setBusId(event.target.value);
+                setOverlapResource(null);
+              }}
               required
             >
               {buses.map((bus) => (
@@ -556,7 +589,10 @@ export function Polasci() {
             <select
               className="mt-1.5 w-full rounded-xl border border-line bg-paper px-3.5 py-2.5 outline-none ring-copper/30 focus:ring-4"
               value={driverId}
-              onChange={(event) => setDriverId(event.target.value)}
+              onChange={(event) => {
+                setDriverId(event.target.value);
+                setOverlapResource(null);
+              }}
               required
             >
               {drivers.map((driver) => (
