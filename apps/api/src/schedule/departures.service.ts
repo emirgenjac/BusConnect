@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
@@ -112,6 +113,9 @@ export class DeparturesService {
     if (!existing) {
       throw new NotFoundException("Polazak nije pronađen");
     }
+    if (existing.status === "cancelled") {
+      throw new ConflictException("Otkazan polazak se ne može mijenjati");
+    }
     const data = await this.parseUpdate(input, existing);
     if (
       data.directionId &&
@@ -147,6 +151,9 @@ export class DeparturesService {
     });
     if (!departure) {
       throw new NotFoundException("Polazak nije pronađen");
+    }
+    if (departure.status === "cancelled") {
+      throw new ConflictException("Otkazan polazak se ne može mijenjati");
     }
     const directionStops = await this.prisma.directionStop.findMany({
       where: { directionId: departure.directionId },
@@ -184,6 +191,9 @@ export class DeparturesService {
     });
     if (!departure) {
       throw new NotFoundException("Polazak nije pronađen");
+    }
+    if (departure.status === "cancelled") {
+      throw new ConflictException("Otkazan polazak ne prima dodjelu");
     }
     if (departure.assignment) {
       throw new ConflictException("Polazak već ima dodjelu");
@@ -248,6 +258,70 @@ export class DeparturesService {
     return this.get(id);
   }
 
+  async cancel(id: string) {
+    const departure = await this.prisma.plannedDeparture.findUnique({
+      where: { id },
+      include: { trip: { select: { id: true, status: true } } },
+    });
+    if (!departure) {
+      throw new NotFoundException("Polazak nije pronađen");
+    }
+    if (departure.status === "cancelled") {
+      throw new ConflictException("Polazak je već otkazan");
+    }
+    if (departure.trip && departure.trip.status !== "scheduled") {
+      throw new ConflictException(
+        "Otkaz je dozvoljen samo dok vožnja nije počela",
+      );
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.plannedDeparture.update({
+        where: { id },
+        data: { status: "cancelled" },
+      });
+      if (departure.trip) {
+        await tx.trip.update({
+          where: { id: departure.trip.id },
+          data: { status: "cancelled" },
+        });
+      }
+    });
+
+    return this.get(id);
+  }
+
+  async listForDriver(userId: string, date?: string) {
+    const driver = await this.requireDriver(userId);
+    if (date && !isServiceDate(date)) {
+      throw new BadRequestException("Datum mora biti YYYY-MM-DD");
+    }
+    const departures = await this.prisma.plannedDeparture.findMany({
+      where: {
+        assignment: { driverId: driver.id },
+        ...(date ? { serviceDate: serviceDateValue(date) } : {}),
+      },
+      orderBy: { plannedStart: "asc" },
+      include: departureInclude,
+    });
+    return departures.map((departure) => this.toPublic(departure));
+  }
+
+  async getForDriver(userId: string, id: string) {
+    const driver = await this.requireDriver(userId);
+    const departure = await this.prisma.plannedDeparture.findUnique({
+      where: { id },
+      include: departureInclude,
+    });
+    if (!departure) {
+      throw new NotFoundException("Polazak nije pronađen");
+    }
+    if (!departure.assignment || departure.assignment.driver.id !== driver.id) {
+      throw new ForbiddenException("Nemate pravo pristupa");
+    }
+    return this.toPublic(departure);
+  }
+
   async remove(id: string) {
     const departure = await this.prisma.plannedDeparture.findUnique({
       where: { id },
@@ -269,6 +343,16 @@ export class DeparturesService {
       await tx.plannedDeparture.delete({ where: { id } });
     });
     return { ok: true };
+  }
+
+  private async requireDriver(userId: string) {
+    const driver = await this.prisma.driver.findUnique({
+      where: { userId },
+    });
+    if (!driver || !driver.active) {
+      throw new ForbiddenException("Nemate pravo pristupa");
+    }
+    return driver;
   }
 
   private async parseCreate(input: DepartureWrite) {

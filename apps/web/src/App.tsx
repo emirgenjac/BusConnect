@@ -9,6 +9,7 @@ import { Vozaci } from "./pages/dispecer/Vozaci";
 import { Pocetna } from "./pages/javno/Pocetna";
 import { Prijava } from "./pages/Prijava";
 import { VozacPocetna } from "./pages/vozac/Pocetna";
+import { VozacPolazak } from "./pages/vozac/Polazak";
 
 export function App() {
   return (
@@ -61,6 +62,14 @@ export function App() {
           element={
             <RequireRole roles={["driver"]}>
               <VozacPocetna />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/vozac/polasci/:id"
+          element={
+            <RequireRole roles={["driver"]}>
+              <VozacPolazak />
             </RequireRole>
           }
         />

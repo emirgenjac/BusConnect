@@ -31,9 +31,11 @@ Ovaj dokument je radni plan za kod. Elaborat (`docs/BusConnect-elaborat-i-plan.p
 | T05.3 dodjela i trip scheduled | 3 | da, urađeno |
 | T05.4 preklop R3–R5 | 4 | da, urađeno |
 | T05.5 poruka koji resurs | 1 | da, urađeno |
-| **Implementacija do sada** | **68** | **68 / 140** |
+| T05.6 otkaz oslobađa interval | 2 | da, urađeno |
+| T06.1 vozač vidi samo svoje polaske | 2 | da, urađeno |
+| **Implementacija do sada** | **72** | **72 / 140** |
 
-Ostaje **72 sata** implementacije. Sljedeći task je T05.6, otkaz oslobađa interval (2 h).
+Ostaje **68 sati** implementacije. Sljedeći task je T06.2, početak vožnje, status active i kašnjenje (2 h).
 
 ## Šta se gradi
 
@@ -331,7 +333,7 @@ Uska šema: bus, device, position. Puna šema je faza 2, migracijom nad istom ba
 | T05.3 | Dodjela, nastaje trip scheduled | 3 | T04.1, T04.2, T05.1 | Jedan polazak, jedna dodjela — urađeno |
 | T05.4 | Preklop R3–R5 u transakciji, 409 | 4 | T05.3 | Primjer ispod prolazi test — urađeno |
 | T05.5 | Poruka na formi: koji resurs | 1 | T05.4 | Vidi se autobus ili vozač — urađeno |
-| T05.6 | Otkaz oslobađa interval, R16 | 2 | T05.4 | Otkazan polazak više ne blokira |
+| T05.6 | Otkaz oslobađa interval, R16 | 2 | T05.4 | Otkazan polazak više ne blokira — urađeno |
 
 Primjer preklopa za T05.4:
 
@@ -347,7 +349,7 @@ Primjer preklopa za T05.4:
 
 | ID | Zadatak | h | Zavisi | Gotovo kad |
 | --- | --- | ---: | --- | --- |
-| T06.1 | Vozač vidi samo svoje polaske | 2 | T03.2, T05.3 | Tuđi polazak nije u listi ni na direktnoj ruti |
+| T06.1 | Vozač vidi samo svoje polaske | 2 | T03.2, T05.3 | Tuđi polazak nije u listi ni na direktnoj ruti — urađeno |
 | T06.2 | Početak, status active, kašnjenje | 2 | T06.1 | started_at i delay_seconds su upisani |
 | T06.3 | Završetak | 2 | T06.2 | Status completed, ended_at postoji |
 | T06.4 | GPS samo uz aktivnu vožnju tog autobusa | 2 | T01.2, T06.2 | Prije početka i poslije kraja prijem je 422 |
@@ -423,4 +425,4 @@ Poznata ograničenja koja predaja ponavlja: jedan prevoznik i ručni raspored; n
 
 ## Sljedeći task
 
-T05.6 — otkaz oslobađa interval, R16.
+T06.2 — početak, status active, kašnjenje.

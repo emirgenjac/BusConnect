@@ -302,6 +302,40 @@ export function Polasci() {
     }
   }
 
+  function canCancel(departure: Departure) {
+    return (
+      departure.status !== "cancelled" &&
+      (!departure.trip || departure.trip.status === "scheduled")
+    );
+  }
+
+  async function onCancel(departure: Departure) {
+    if (
+      !window.confirm(
+        `Otkazati polazak ${timeSarajevo(departure.plannedStart)}? Interval se oslobađa.`,
+      )
+    ) {
+      return;
+    }
+    setError(null);
+    try {
+      await api(`/api/departures/${departure.id}/cancel`, { method: "POST" });
+      if (editingId === departure.id) {
+        resetForm();
+      }
+      if (timesDeparture?.id === departure.id) {
+        setTimesDeparture(null);
+        setTimeDrafts([]);
+      }
+      if (assignDeparture?.id === departure.id) {
+        setAssignDeparture(null);
+      }
+      await load();
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : "Polazak nije otkazan");
+    }
+  }
+
   async function onDelete(departure: Departure) {
     if (!window.confirm(`Obrisati polazak ${timeSarajevo(departure.plannedStart)}?`)) {
       return;
@@ -377,16 +411,19 @@ export function Polasci() {
                       ? `${departure.assignment.busCode} · ${departure.assignment.driverCode} ${departure.assignment.driverName}`
                       : "Nema dodjele."}
                     {departure.trip ? ` · vožnja ${departure.trip.status}` : ""}
+                    {departure.status === "cancelled" ? " · otkazan" : ""}
                   </p>
                   <div className="mt-4 flex flex-wrap gap-2">
-                    <button
-                      className="rounded-full border border-line px-3 py-1 text-sm font-medium hover:bg-sand"
-                      type="button"
-                      onClick={() => void openTimes(departure)}
-                    >
-                      Vremena
-                    </button>
-                    {departure.assignment ? null : (
+                    {departure.status === "cancelled" ? null : (
+                      <button
+                        className="rounded-full border border-line px-3 py-1 text-sm font-medium hover:bg-sand"
+                        type="button"
+                        onClick={() => void openTimes(departure)}
+                      >
+                        Vremena
+                      </button>
+                    )}
+                    {departure.assignment || departure.status === "cancelled" ? null : (
                       <button
                         className="rounded-full border border-line px-3 py-1 text-sm font-medium hover:bg-sand"
                         type="button"
@@ -395,13 +432,24 @@ export function Polasci() {
                         Dodjela
                       </button>
                     )}
-                    <button
-                      className="rounded-full border border-line px-3 py-1 text-sm font-medium hover:bg-sand"
-                      type="button"
-                      onClick={() => startEdit(departure)}
-                    >
-                      Izmijeni
-                    </button>
+                    {departure.status === "cancelled" ? null : (
+                      <button
+                        className="rounded-full border border-line px-3 py-1 text-sm font-medium hover:bg-sand"
+                        type="button"
+                        onClick={() => startEdit(departure)}
+                      >
+                        Izmijeni
+                      </button>
+                    )}
+                    {canCancel(departure) ? (
+                      <button
+                        className="rounded-full border border-line px-3 py-1 text-sm font-medium hover:bg-sand"
+                        type="button"
+                        onClick={() => void onCancel(departure)}
+                      >
+                        Otkaži
+                      </button>
+                    ) : null}
                     <button
                       className="rounded-full border border-line px-3 py-1 text-sm font-medium hover:bg-sand"
                       type="button"

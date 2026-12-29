@@ -36,7 +36,7 @@ export function AppShell({
                   to={homeFor(user.role)}
                   className="hidden rounded-full px-3 py-1.5 text-sm font-medium text-navy hover:bg-sand sm:inline"
                 >
-                  {user.role === "driver" ? "Vozač" : "Autobusi"}
+                  {user.role === "driver" ? "Moji polasci" : "Autobusi"}
                 </Link>
                 {user.role !== "driver" ? (
                   <>

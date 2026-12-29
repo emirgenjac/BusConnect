@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { AuthModule } from "./auth/auth.module";
 import { DevicesModule } from "./devices/devices.module";
+import { DriverModule } from "./driver/driver.module";
 import { FleetModule } from "./fleet/fleet.module";
 import { HealthController } from "./health/health.controller";
 import { NetworkModule } from "./network/network.module";
@@ -21,6 +22,7 @@ import { TrackingModule } from "./tracking/tracking.module";
     FleetModule,
     NetworkModule,
     ScheduleModule,
+    DriverModule,
     TrackingModule,
   ],
   controllers: [HealthController],

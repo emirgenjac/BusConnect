@@ -52,6 +52,11 @@ export class DeparturesController {
     return this.departures.assign(id, body, user.id);
   }
 
+  @Post(":id/cancel")
+  cancel(@Param("id") id: string) {
+    return this.departures.cancel(id);
+  }
+
   @Get(":id")
   get(@Param("id") id: string) {
     return this.departures.get(id);
