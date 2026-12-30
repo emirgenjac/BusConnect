@@ -20,6 +20,7 @@ type Departure = {
     id: string;
     status: string;
     startedAt: string | null;
+    endedAt: string | null;
     departureDelaySeconds: number | null;
   } | null;
 };

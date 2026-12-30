@@ -415,6 +415,55 @@ export class DeparturesService {
     return this.getForDriver(userId, trip.plannedDeparture.id);
   }
 
+  async finishTrip(userId: string, tripId: string) {
+    const driver = await this.requireDriver(userId);
+    const trip = await this.prisma.trip.findUnique({
+      where: { id: tripId },
+      include: {
+        plannedDeparture: {
+          select: {
+            id: true,
+            assignment: { select: { busId: true, driverId: true } },
+          },
+        },
+      },
+    });
+    if (!trip) {
+      throw new NotFoundException("Vožnja nije pronađena");
+    }
+    const assignment = trip.plannedDeparture.assignment;
+    if (!assignment || assignment.driverId !== driver.id) {
+      throw new ForbiddenException("Nemate pravo pristupa");
+    }
+    if (trip.status !== "active") {
+      throw new ConflictException(
+        "Vožnja se može završiti samo iz statusa active",
+      );
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      await this.lockAssignmentRows(tx, assignment.busId, assignment.driverId);
+      const current = await tx.trip.findUnique({ where: { id: tripId } });
+      if (!current) {
+        throw new NotFoundException("Vožnja nije pronađena");
+      }
+      if (current.status !== "active") {
+        throw new ConflictException(
+          "Vožnja se može završiti samo iz statusa active",
+        );
+      }
+      await tx.trip.update({
+        where: { id: tripId },
+        data: {
+          status: "completed",
+          endedAt: new Date(),
+        },
+      });
+    });
+
+    return this.getForDriver(userId, trip.plannedDeparture.id);
+  }
+
   async remove(id: string) {
     const departure = await this.prisma.plannedDeparture.findUnique({
       where: { id },

@@ -16,4 +16,9 @@ export class DriverTripsController {
   start(@CurrentUser() user: SessionUser, @Param("id") id: string) {
     return this.departures.startTrip(user.id, id);
   }
+
+  @Post(":id/finish")
+  finish(@CurrentUser() user: SessionUser, @Param("id") id: string) {
+    return this.departures.finishTrip(user.id, id);
+  }
 }
