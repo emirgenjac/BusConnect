@@ -121,9 +121,24 @@ export class TrackingService {
       });
     }
 
+    const trip = await this.prisma.trip.findFirst({
+      where: {
+        status: "active",
+        plannedDeparture: { assignment: { busId: device.busId } },
+      },
+      select: { id: true },
+    });
+    if (!trip) {
+      throw new UnprocessableEntityException({
+        code: "NO_ACTIVE_TRIP",
+        message: "Nema aktivne vožnje za autobus uređaja",
+      });
+    }
+
     try {
       const position = await this.prisma.position.create({
         data: {
+          tripId: trip.id,
           busId: device.busId,
           deviceId: device.id,
           latitude: input.latitude,
