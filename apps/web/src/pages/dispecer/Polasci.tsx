@@ -42,6 +42,8 @@ type Assignment = {
 type Trip = {
   id: string;
   status: string;
+  startedAt: string | null;
+  departureDelaySeconds: number | null;
 };
 
 type Departure = {
@@ -411,6 +413,10 @@ export function Polasci() {
                       ? `${departure.assignment.busCode} · ${departure.assignment.driverCode} ${departure.assignment.driverName}`
                       : "Nema dodjele."}
                     {departure.trip ? ` · vožnja ${departure.trip.status}` : ""}
+                    {departure.trip?.departureDelaySeconds !== null &&
+                    departure.trip?.departureDelaySeconds !== undefined
+                      ? ` · kašnjenje ${departure.trip.departureDelaySeconds} s`
+                      : ""}
                     {departure.status === "cancelled" ? " · otkazan" : ""}
                   </p>
                   <div className="mt-4 flex flex-wrap gap-2">
