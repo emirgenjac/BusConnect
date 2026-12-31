@@ -7,6 +7,7 @@ import { FleetModule } from "./fleet/fleet.module";
 import { HealthController } from "./health/health.controller";
 import { NetworkModule } from "./network/network.module";
 import { PrismaModule } from "./prisma/prisma.module";
+import { PublicModule } from "./public/public.module";
 import { ScheduleModule } from "./schedule/schedule.module";
 import { TrackingModule } from "./tracking/tracking.module";
 
@@ -24,6 +25,7 @@ import { TrackingModule } from "./tracking/tracking.module";
     ScheduleModule,
     DriverModule,
     TrackingModule,
+    PublicModule,
   ],
   controllers: [HealthController],
 })

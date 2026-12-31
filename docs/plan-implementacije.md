@@ -36,9 +36,10 @@ Ovaj dokument je radni plan za kod. Elaborat (`docs/BusConnect-elaborat-i-plan.p
 | T06.2 početak, status active, kašnjenje | 2 | da, urađeno |
 | T06.3 završetak | 2 | da, urađeno |
 | T06.4 GPS samo uz aktivnu vožnju | 2 | da, urađeno |
-| **Implementacija do sada** | **78** | **78 / 140** |
+| T07.1 javni API linija, stajališta i polazaka | 3 | da, urađeno |
+| **Implementacija do sada** | **81** | **81 / 140** |
 
-Ostaje **62 sata** implementacije. Sljedeći task je T07.1, javni API linija, stajališta i polazaka (3 h).
+Ostaje **59 sati** implementacije. Sljedeći task je T07.2, javni DTO bez privatnih polja, R9 (1 h).
 
 ## Šta se gradi
 
@@ -361,7 +362,7 @@ Primjer preklopa za T05.4:
 
 | ID | Zadatak | h | Zavisi | Gotovo kad |
 | --- | --- | ---: | --- | --- |
-| T07.1 | Javni API linija, stajališta i polazaka | 3 | T05.2 | Otkazan polazak nije u odgovoru |
+| T07.1 | Javni API linija, stajališta i polazaka | 3 | T05.2 | Otkazan polazak nije u odgovoru — urađeno |
 | T07.2 | Javni DTO bez privatnih polja, R9 | 1 | T07.1 | U JSON-u nema driver, email, phone, token |
 | T07.3 | Putnička stranica | 3 | T07.1 | Na 390 px red je čitljiv |
 | T07.4 | Karta aktivnih autobusa | 3 | T06.4, T07.1 | Svježa tačka ima marker |
@@ -428,4 +429,4 @@ Poznata ograničenja koja predaja ponavlja: jedan prevoznik i ručni raspored; n
 
 ## Sljedeći task
 
-T07.1 — javni API linija, stajališta i polazaka.
+T07.2 — javni DTO bez privatnih polja, R9.
