@@ -66,7 +66,15 @@ const departureInclude = {
       },
     },
   },
-  trip: { select: { id: true, status: true } },
+  trip: {
+    select: {
+      id: true,
+      status: true,
+      startedAt: true,
+      endedAt: true,
+      departureDelaySeconds: true,
+    },
+  },
 } as const;
 
 @Injectable()
@@ -322,6 +330,140 @@ export class DeparturesService {
     return this.toPublic(departure);
   }
 
+  async startTrip(userId: string, tripId: string) {
+    const driver = await this.requireDriver(userId);
+    const trip = await this.prisma.trip.findUnique({
+      where: { id: tripId },
+      include: {
+        plannedDeparture: {
+          select: {
+            id: true,
+            status: true,
+            plannedStart: true,
+            assignment: { select: { busId: true, driverId: true } },
+          },
+        },
+      },
+    });
+    if (!trip) {
+      throw new NotFoundException("Vožnja nije pronađena");
+    }
+    const assignment = trip.plannedDeparture.assignment;
+    if (!assignment || assignment.driverId !== driver.id) {
+      throw new ForbiddenException("Nemate pravo pristupa");
+    }
+    if (
+      trip.plannedDeparture.status === "cancelled" ||
+      trip.status === "cancelled"
+    ) {
+      throw new ConflictException("Otkazana vožnja se ne može pokrenuti");
+    }
+    if (trip.status !== "scheduled") {
+      throw new ConflictException(
+        "Vožnja se može pokrenuti samo iz statusa scheduled",
+      );
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      await this.lockAssignmentRows(tx, assignment.busId, assignment.driverId);
+      const current = await tx.trip.findUnique({
+        where: { id: tripId },
+        include: {
+          plannedDeparture: { select: { status: true, plannedStart: true } },
+        },
+      });
+      if (!current) {
+        throw new NotFoundException("Vožnja nije pronađena");
+      }
+      if (
+        current.plannedDeparture.status === "cancelled" ||
+        current.status === "cancelled"
+      ) {
+        throw new ConflictException("Otkazana vožnja se ne može pokrenuti");
+      }
+      if (current.status !== "scheduled") {
+        throw new ConflictException(
+          "Vožnja se može pokrenuti samo iz statusa scheduled",
+        );
+      }
+      const active = await this.findActiveConflict(tx, {
+        tripId,
+        busId: assignment.busId,
+        driverId: assignment.driverId,
+      });
+      if (active === "bus") {
+        throw new ConflictException("Autobus već ima aktivnu vožnju");
+      }
+      if (active === "driver") {
+        throw new ConflictException("Vozač već ima aktivnu vožnju");
+      }
+      const startedAt = new Date();
+      const delaySeconds = Math.round(
+        (startedAt.getTime() - current.plannedDeparture.plannedStart.getTime()) /
+          1000,
+      );
+      await tx.trip.update({
+        where: { id: tripId },
+        data: {
+          status: "active",
+          startedAt,
+          departureDelaySeconds: delaySeconds,
+        },
+      });
+    });
+
+    return this.getForDriver(userId, trip.plannedDeparture.id);
+  }
+
+  async finishTrip(userId: string, tripId: string) {
+    const driver = await this.requireDriver(userId);
+    const trip = await this.prisma.trip.findUnique({
+      where: { id: tripId },
+      include: {
+        plannedDeparture: {
+          select: {
+            id: true,
+            assignment: { select: { busId: true, driverId: true } },
+          },
+        },
+      },
+    });
+    if (!trip) {
+      throw new NotFoundException("Vožnja nije pronađena");
+    }
+    const assignment = trip.plannedDeparture.assignment;
+    if (!assignment || assignment.driverId !== driver.id) {
+      throw new ForbiddenException("Nemate pravo pristupa");
+    }
+    if (trip.status !== "active") {
+      throw new ConflictException(
+        "Vožnja se može završiti samo iz statusa active",
+      );
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      await this.lockAssignmentRows(tx, assignment.busId, assignment.driverId);
+      const current = await tx.trip.findUnique({ where: { id: tripId } });
+      if (!current) {
+        throw new NotFoundException("Vožnja nije pronađena");
+      }
+      if (current.status !== "active") {
+        throw new ConflictException(
+          "Vožnja se može završiti samo iz statusa active",
+        );
+      }
+      await tx.trip.update({
+        where: { id: tripId },
+        data: {
+          status: "completed",
+          endedAt: new Date(),
+        },
+      });
+    });
+
+    return this.getForDriver(userId, trip.plannedDeparture.id);
+  }
+
   async remove(id: string) {
     const departure = await this.prisma.plannedDeparture.findUnique({
       where: { id },
@@ -505,6 +647,27 @@ export class DeparturesService {
     return null;
   }
 
+  private async findActiveConflict(
+    tx: Tx,
+    input: { tripId: string; busId: string; driverId: string },
+  ) {
+    const rows = await tx.$queryRaw<{ bus_id: string; driver_id: string }[]>(
+      Prisma.sql`SELECT a.bus_id::text AS bus_id, a.driver_id::text AS driver_id
+       FROM trips t
+       JOIN assignments a ON a.planned_departure_id = t.planned_departure_id
+       WHERE t.status = 'active'
+         AND t.id <> ${input.tripId}::uuid
+         AND (a.bus_id = ${input.busId}::uuid OR a.driver_id = ${input.driverId}::uuid)`,
+    );
+    if (rows.some((row) => row.bus_id === input.busId)) {
+      return "bus" as const;
+    }
+    if (rows.some((row) => row.driver_id === input.driverId)) {
+      return "driver" as const;
+    }
+    return null;
+  }
+
   private ensureInterval(start: Date, end: Date) {
     if (!(end.getTime() > start.getTime())) {
       throw new BadRequestException("Kraj mora biti poslije početka");
@@ -636,7 +799,13 @@ export class DeparturesService {
       bus: { id: string; code: string; plate: string };
       driver: { id: string; code: string; user: { name: string } };
     } | null;
-    trip: { id: string; status: string } | null;
+    trip: {
+      id: string;
+      status: string;
+      startedAt: Date | null;
+      endedAt: Date | null;
+      departureDelaySeconds: number | null;
+    } | null;
   }) {
     return {
       id: departure.id,
@@ -671,7 +840,13 @@ export class DeparturesService {
           }
         : null,
       trip: departure.trip
-        ? { id: departure.trip.id, status: departure.trip.status }
+        ? {
+            id: departure.trip.id,
+            status: departure.trip.status,
+            startedAt: departure.trip.startedAt?.toISOString() ?? null,
+            endedAt: departure.trip.endedAt?.toISOString() ?? null,
+            departureDelaySeconds: departure.trip.departureDelaySeconds,
+          }
         : null,
     };
   }

@@ -23,7 +23,13 @@ type Departure = {
     driverCode: string;
     driverName: string;
   } | null;
-  trip: { id: string; status: string } | null;
+  trip: {
+    id: string;
+    status: string;
+    startedAt: string | null;
+    endedAt: string | null;
+    departureDelaySeconds: number | null;
+  } | null;
 };
 
 function timeSarajevo(iso: string) {
@@ -39,6 +45,7 @@ export function VozacPolazak() {
   const { id } = useParams();
   const [departure, setDeparture] = useState<Departure | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (!id) {
@@ -55,6 +62,44 @@ export function VozacPolazak() {
         setError(caught instanceof Error ? caught.message : "Učitavanje nije uspjelo");
       });
   }, [id]);
+
+  async function startTrip() {
+    if (!departure?.trip) {
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const updated = await api<Departure>(
+        `/api/driver/trips/${departure.trip.id}/start`,
+        { method: "POST" },
+      );
+      setDeparture(updated);
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : "Početak nije uspio");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function finishTrip() {
+    if (!departure?.trip) {
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const updated = await api<Departure>(
+        `/api/driver/trips/${departure.trip.id}/finish`,
+        { method: "POST" },
+      );
+      setDeparture(updated);
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : "Završetak nije uspio");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <AppShell eyebrow="Vozač" title="Polazak">
@@ -84,6 +129,17 @@ export function VozacPolazak() {
             {departure.trip ? ` · vožnja ${departure.trip.status}` : ""}
             {departure.status === "cancelled" ? " · otkazan" : ""}
           </p>
+          {departure.trip?.startedAt ? (
+            <p className="mt-1 text-sm text-navy/70">
+              Početak {timeSarajevo(departure.trip.startedAt)}
+              {departure.trip.endedAt
+                ? ` · kraj ${timeSarajevo(departure.trip.endedAt)}`
+                : ""}
+              {departure.trip.departureDelaySeconds !== null
+                ? ` · kašnjenje ${departure.trip.departureDelaySeconds} s`
+                : ""}
+            </p>
+          ) : null}
           <p className="mt-3 text-sm text-navy/70">
             {departure.stopTimes.length === 0
               ? "Nema vremena po stajalištu."
@@ -91,6 +147,27 @@ export function VozacPolazak() {
                   .map((item) => `${item.name} ${timeSarajevo(item.plannedTime)}`)
                   .join(" · ")}
           </p>
+          {departure.trip?.status === "scheduled" &&
+          departure.status !== "cancelled" ? (
+            <button
+              className="mt-5 rounded-xl bg-copper px-4 py-2.5 font-semibold text-white hover:bg-copper-dark disabled:opacity-60"
+              type="button"
+              disabled={busy}
+              onClick={() => void startTrip()}
+            >
+              {busy ? "Pokretanje…" : "Počni vožnju"}
+            </button>
+          ) : null}
+          {departure.trip?.status === "active" ? (
+            <button
+              className="mt-5 rounded-xl bg-copper px-4 py-2.5 font-semibold text-white hover:bg-copper-dark disabled:opacity-60"
+              type="button"
+              disabled={busy}
+              onClick={() => void finishTrip()}
+            >
+              {busy ? "Završavanje…" : "Završi vožnju"}
+            </button>
+          ) : null}
         </article>
       ) : null}
     </AppShell>

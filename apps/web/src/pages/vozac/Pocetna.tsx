@@ -16,7 +16,13 @@ type Departure = {
     busCode: string;
     driverCode: string;
   } | null;
-  trip: { id: string; status: string } | null;
+  trip: {
+    id: string;
+    status: string;
+    startedAt: string | null;
+    endedAt: string | null;
+    departureDelaySeconds: number | null;
+  } | null;
 };
 
 function timeSarajevo(iso: string) {
@@ -128,6 +134,10 @@ export function VozacPocetna() {
                   {departure.assignment?.busCode ?? "Nema autobusa"}
                   {departure.trip ? ` · vožnja ${departure.trip.status}` : ""}
                   {departure.status === "cancelled" ? " · otkazan" : ""}
+                  {departure.trip?.departureDelaySeconds !== null &&
+                  departure.trip?.departureDelaySeconds !== undefined
+                    ? ` · kašnjenje ${departure.trip.departureDelaySeconds} s`
+                    : ""}
                 </p>
                 <Link
                   className="mt-4 inline-flex rounded-full border border-line px-3 py-1 text-sm font-medium hover:bg-sand"
