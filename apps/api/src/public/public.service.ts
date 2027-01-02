@@ -6,6 +6,7 @@ import {
   serviceDateValue,
 } from "../schedule/timezone";
 import {
+  toPublicActiveBus,
   toPublicDeparture,
   toPublicLine,
   toPublicStop,
@@ -43,6 +44,58 @@ export class PublicService {
         longitude: Number(stop.longitude),
       }),
     );
+  }
+
+  async listActiveBuses() {
+    const trips = await this.prisma.trip.findMany({
+      where: { status: "active" },
+      orderBy: { startedAt: "asc" },
+      include: {
+        plannedDeparture: {
+          select: {
+            direction: {
+              select: {
+                line: { select: { code: true, name: true } },
+              },
+            },
+            assignment: {
+              select: {
+                bus: { select: { code: true } },
+              },
+            },
+          },
+        },
+        positions: {
+          orderBy: { recordedAt: "desc" },
+          take: 1,
+          select: {
+            latitude: true,
+            longitude: true,
+            recordedAt: true,
+            source: true,
+          },
+        },
+      },
+    });
+
+    return trips.flatMap((trip) => {
+      const assignment = trip.plannedDeparture.assignment;
+      if (!assignment) {
+        return [];
+      }
+      const latest = trip.positions[0];
+      return [
+        toPublicActiveBus({
+          busCode: assignment.bus.code,
+          lineCode: trip.plannedDeparture.direction.line.code,
+          lineName: trip.plannedDeparture.direction.line.name,
+          latitude: latest ? Number(latest.latitude) : null,
+          longitude: latest ? Number(latest.longitude) : null,
+          recordedAt: latest ? latest.recordedAt.toISOString() : null,
+          source: latest ? latest.source : null,
+        }),
+      ];
+    });
   }
 
   async listDepartures(query: {

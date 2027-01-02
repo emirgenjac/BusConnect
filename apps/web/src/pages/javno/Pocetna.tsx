@@ -50,12 +50,14 @@ type Departure = {
   stopTimes: StopTime[];
 };
 
-type Latest = {
+type ActiveBus = {
   busCode: string;
-  latitude: number;
-  longitude: number;
-  recordedAt: string;
-  source: "device" | "simulator";
+  lineCode: string;
+  lineName: string;
+  latitude: number | null;
+  longitude: number | null;
+  recordedAt: string | null;
+  source: "device" | "simulator" | null;
 };
 
 const ZENICA: [number, number] = [44.2034, 17.9078];
@@ -75,11 +77,17 @@ function timeSarajevo(iso: string) {
   }).format(new Date(iso));
 }
 
-function Recenter({ latitude, longitude }: { latitude: number; longitude: number }) {
+function FitActive({ points }: { points: [number, number][] }) {
   const map = useMap();
   useEffect(() => {
-    map.setView([latitude, longitude]);
-  }, [latitude, longitude, map]);
+    if (points.length === 1) {
+      map.setView(points[0]);
+      return;
+    }
+    if (points.length > 1) {
+      map.fitBounds(points, { padding: [36, 36] });
+    }
+  }, [map, points]);
   return null;
 }
 
@@ -101,7 +109,7 @@ export function Pocetna() {
   const [lineId, setLineId] = useState("");
   const [stopId, setStopId] = useState("");
   const [departures, setDepartures] = useState<Departure[]>([]);
-  const [latest, setLatest] = useState<Latest | null>(null);
+  const [activeBuses, setActiveBuses] = useState<ActiveBus[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [mapError, setMapError] = useState<string | null>(null);
 
@@ -163,16 +171,16 @@ export function Pocetna() {
     let cancelled = false;
 
     const load = () => {
-      fetch("/api/tracking/latest")
+      fetch("/api/public/active-buses")
         .then(async (response) => {
           if (!response.ok) {
             throw new Error(`HTTP ${response.status}`);
           }
-          return (await response.json()) as Latest | null;
+          return (await response.json()) as ActiveBus[];
         })
         .then((payload) => {
           if (!cancelled) {
-            setLatest(payload);
+            setActiveBuses(payload);
             setMapError(null);
           }
         })
@@ -200,9 +208,22 @@ export function Pocetna() {
     return stop ? stop.name : "Stajalište";
   }, [mode, lines, stops, lineId, stopId]);
 
-  const center: [number, number] = latest
-    ? [latest.latitude, latest.longitude]
-    : ZENICA;
+  const markedBuses = useMemo(
+    () =>
+      activeBuses.filter(
+        (bus): bus is ActiveBus & { latitude: number; longitude: number } =>
+          bus.latitude !== null && bus.longitude !== null,
+      ),
+    [activeBuses],
+  );
+  const markerPoints = useMemo(
+    () =>
+      markedBuses.map(
+        (bus) => [bus.latitude, bus.longitude] as [number, number],
+      ),
+    [markedBuses],
+  );
+  const center: [number, number] = markerPoints[0] ?? ZENICA;
 
   return (
     <main className="min-h-dvh bg-paper text-ink">
@@ -369,10 +390,11 @@ export function Pocetna() {
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
-          {latest ? <Recenter latitude={latest.latitude} longitude={latest.longitude} /> : null}
-          {latest ? (
+          {markerPoints.length > 0 ? <FitActive points={markerPoints} /> : null}
+          {markedBuses.map((bus) => (
             <CircleMarker
-              center={[latest.latitude, latest.longitude]}
+              key={bus.busCode}
+              center={[bus.latitude, bus.longitude]}
               radius={11}
               pathOptions={{
                 color: "#16303a",
@@ -382,35 +404,47 @@ export function Pocetna() {
               }}
             >
               <Popup>
-                <strong>{latest.busCode}</strong>
+                <strong>
+                  Linija {bus.lineCode} · {bus.busCode}
+                </strong>
                 <br />
-                {latest.latitude.toFixed(6)}, {latest.longitude.toFixed(6)}
+                {bus.recordedAt
+                  ? new Date(bus.recordedAt).toLocaleString("bs-BA")
+                  : ""}
               </Popup>
             </CircleMarker>
-          ) : null}
+          ))}
         </MapContainer>
         <div className="pointer-events-none absolute inset-x-0 top-0 z-[500] p-3">
           <div className="pointer-events-auto max-w-xl rounded-2xl border border-white/70 bg-paper/92 p-4 shadow-[0_18px_50px_rgb(16_36_44_/_0.16)] backdrop-blur">
-            <h2 className="font-display text-2xl">Karta</h2>
-            {latest ? (
-              <div className="mt-3 space-y-2">
-                <p className="text-sm text-navy/80">{latest.busCode}</p>
-                <p className="text-sm text-navy/70">
-                  {new Date(latest.recordedAt).toLocaleString("bs-BA")}
-                </p>
-                {latest.source === "simulator" ? (
-                  <p className="inline-flex rounded-full bg-[#f6e4d4] px-2.5 py-1 text-xs font-semibold text-[#6d3a1c]">
-                    Demonstracijska lokacija
-                  </p>
-                ) : (
-                  <p className="inline-flex rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800">
-                    Uživo s uređaja
-                  </p>
-                )}
-              </div>
+            <h2 className="font-display text-2xl">Aktivni autobusi</h2>
+            {markedBuses.length > 0 ? (
+              <ul className="mt-3 space-y-3">
+                {markedBuses.map((bus) => (
+                  <li key={bus.busCode} className="space-y-1">
+                    <p className="text-sm text-navy/80">
+                      Linija {bus.lineCode} · {bus.busCode}
+                    </p>
+                    <p className="text-sm text-navy/70">
+                      {bus.recordedAt
+                        ? new Date(bus.recordedAt).toLocaleString("bs-BA")
+                        : ""}
+                    </p>
+                    {bus.source === "simulator" ? (
+                      <p className="inline-flex rounded-full bg-[#f6e4d4] px-2.5 py-1 text-xs font-semibold text-[#6d3a1c]">
+                        Demonstracijska lokacija
+                      </p>
+                    ) : (
+                      <p className="inline-flex rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800">
+                        Uživo s uređaja
+                      </p>
+                    )}
+                  </li>
+                ))}
+              </ul>
             ) : (
               <p className="mt-3 text-sm leading-6 text-navy/70">
-                {mapError ?? "Nema primljene tačke."}
+                {mapError ?? "Nema aktivnog autobusa sa svježom tačkom."}
               </p>
             )}
           </div>

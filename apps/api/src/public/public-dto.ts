@@ -48,6 +48,16 @@ export type PublicLatestDto = {
   source: "device" | "simulator";
 };
 
+export type PublicActiveBusDto = {
+  busCode: string;
+  lineCode: string;
+  lineName: string;
+  latitude: number | null;
+  longitude: number | null;
+  recordedAt: string | null;
+  source: "device" | "simulator" | null;
+};
+
 const PRIVATE_KEYS = new Set([
   "driver",
   "driverId",
@@ -134,6 +144,20 @@ export function toPublicDeparture(departure: PublicDepartureDto): PublicDepartur
       name: item.name,
       plannedTime: item.plannedTime,
     })),
+  };
+  assertPublicDto(dto);
+  return dto;
+}
+
+export function toPublicActiveBus(bus: PublicActiveBusDto): PublicActiveBusDto {
+  const dto: PublicActiveBusDto = {
+    busCode: bus.busCode,
+    lineCode: bus.lineCode,
+    lineName: bus.lineName,
+    latitude: bus.latitude,
+    longitude: bus.longitude,
+    recordedAt: bus.recordedAt,
+    source: bus.source,
   };
   assertPublicDto(dto);
   return dto;
