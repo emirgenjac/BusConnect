@@ -58,6 +58,7 @@ type ActiveBus = {
   longitude: number | null;
   recordedAt: string | null;
   source: "device" | "simulator" | null;
+  fresh: boolean;
 };
 
 const ZENICA: [number, number] = [44.2034, 17.9078];
@@ -418,25 +419,31 @@ export function Pocetna() {
         <div className="pointer-events-none absolute inset-x-0 top-0 z-[500] p-3">
           <div className="pointer-events-auto max-w-xl rounded-2xl border border-white/70 bg-paper/92 p-4 shadow-[0_18px_50px_rgb(16_36_44_/_0.16)] backdrop-blur">
             <h2 className="font-display text-2xl">Aktivni autobusi</h2>
-            {markedBuses.length > 0 ? (
+            {activeBuses.length > 0 ? (
               <ul className="mt-3 space-y-3">
-                {markedBuses.map((bus) => (
+                {activeBuses.map((bus) => (
                   <li key={bus.busCode} className="space-y-1">
                     <p className="text-sm text-navy/80">
                       Linija {bus.lineCode} · {bus.busCode}
                     </p>
-                    <p className="text-sm text-navy/70">
-                      {bus.recordedAt
-                        ? new Date(bus.recordedAt).toLocaleString("bs-BA")
-                        : ""}
-                    </p>
-                    {bus.source === "simulator" ? (
-                      <p className="inline-flex rounded-full bg-[#f6e4d4] px-2.5 py-1 text-xs font-semibold text-[#6d3a1c]">
-                        Demonstracijska lokacija
-                      </p>
+                    {bus.fresh && bus.recordedAt ? (
+                      <>
+                        <p className="text-sm text-navy/70">
+                          {new Date(bus.recordedAt).toLocaleString("bs-BA")}
+                        </p>
+                        {bus.source === "simulator" ? (
+                          <p className="inline-flex rounded-full bg-[#f6e4d4] px-2.5 py-1 text-xs font-semibold text-[#6d3a1c]">
+                            Demonstracijska lokacija
+                          </p>
+                        ) : (
+                          <p className="inline-flex rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800">
+                            Uživo s uređaja
+                          </p>
+                        )}
+                      </>
                     ) : (
-                      <p className="inline-flex rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800">
-                        Uživo s uređaja
+                      <p className="text-sm leading-6 text-navy/70">
+                        Svježe lokacije nema.
                       </p>
                     )}
                   </li>
@@ -444,7 +451,7 @@ export function Pocetna() {
               </ul>
             ) : (
               <p className="mt-3 text-sm leading-6 text-navy/70">
-                {mapError ?? "Nema aktivnog autobusa sa svježom tačkom."}
+                {mapError ?? "Nema aktivnog autobusa. Svježe lokacije nema."}
               </p>
             )}
           </div>

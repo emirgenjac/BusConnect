@@ -84,18 +84,26 @@ export class PublicService {
         return [];
       }
       const latest = trip.positions[0];
+      const fresh = latest ? this.isFresh(latest.recordedAt) : false;
       return [
         toPublicActiveBus({
           busCode: assignment.bus.code,
           lineCode: trip.plannedDeparture.direction.line.code,
           lineName: trip.plannedDeparture.direction.line.name,
-          latitude: latest ? Number(latest.latitude) : null,
-          longitude: latest ? Number(latest.longitude) : null,
+          latitude: fresh && latest ? Number(latest.latitude) : null,
+          longitude: fresh && latest ? Number(latest.longitude) : null,
           recordedAt: latest ? latest.recordedAt.toISOString() : null,
           source: latest ? latest.source : null,
+          fresh,
         }),
       ];
     });
+  }
+
+  private isFresh(recordedAt: Date) {
+    const staleAfter = Number(process.env.STALE_AFTER_SECONDS ?? 90);
+    const limit = Number.isFinite(staleAfter) ? staleAfter : 90;
+    return Date.now() - recordedAt.getTime() <= limit * 1000;
   }
 
   async listDepartures(query: {

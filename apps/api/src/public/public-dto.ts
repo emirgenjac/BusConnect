@@ -56,6 +56,7 @@ export type PublicActiveBusDto = {
   longitude: number | null;
   recordedAt: string | null;
   source: "device" | "simulator" | null;
+  fresh: boolean;
 };
 
 const PRIVATE_KEYS = new Set([
@@ -158,6 +159,7 @@ export function toPublicActiveBus(bus: PublicActiveBusDto): PublicActiveBusDto {
     longitude: bus.longitude,
     recordedAt: bus.recordedAt,
     source: bus.source,
+    fresh: bus.fresh,
   };
   assertPublicDto(dto);
   return dto;
