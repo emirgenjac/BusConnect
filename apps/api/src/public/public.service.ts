@@ -5,6 +5,12 @@ import {
   isServiceDate,
   serviceDateValue,
 } from "../schedule/timezone";
+import {
+  toPublicActiveBus,
+  toPublicDeparture,
+  toPublicLine,
+  toPublicStop,
+} from "./public-dto";
 
 @Injectable()
 export class PublicService {
@@ -22,25 +28,82 @@ export class PublicService {
         },
       },
     });
-    return lines.map((line) => ({
-      id: line.id,
-      code: line.code,
-      name: line.name,
-      directions: line.directions,
-    }));
+    return lines.map((line) => toPublicLine(line));
   }
 
   async listStops() {
     const stops = await this.prisma.stop.findMany({
       orderBy: { code: "asc" },
     });
-    return stops.map((stop) => ({
-      id: stop.id,
-      code: stop.code,
-      name: stop.name,
-      latitude: Number(stop.latitude),
-      longitude: Number(stop.longitude),
-    }));
+    return stops.map((stop) =>
+      toPublicStop({
+        id: stop.id,
+        code: stop.code,
+        name: stop.name,
+        latitude: Number(stop.latitude),
+        longitude: Number(stop.longitude),
+      }),
+    );
+  }
+
+  async listActiveBuses() {
+    const trips = await this.prisma.trip.findMany({
+      where: { status: "active" },
+      orderBy: { startedAt: "asc" },
+      include: {
+        plannedDeparture: {
+          select: {
+            direction: {
+              select: {
+                line: { select: { code: true, name: true } },
+              },
+            },
+            assignment: {
+              select: {
+                bus: { select: { code: true } },
+              },
+            },
+          },
+        },
+        positions: {
+          orderBy: { recordedAt: "desc" },
+          take: 1,
+          select: {
+            latitude: true,
+            longitude: true,
+            recordedAt: true,
+            source: true,
+          },
+        },
+      },
+    });
+
+    return trips.flatMap((trip) => {
+      const assignment = trip.plannedDeparture.assignment;
+      if (!assignment) {
+        return [];
+      }
+      const latest = trip.positions[0];
+      const fresh = latest ? this.isFresh(latest.recordedAt) : false;
+      return [
+        toPublicActiveBus({
+          busCode: assignment.bus.code,
+          lineCode: trip.plannedDeparture.direction.line.code,
+          lineName: trip.plannedDeparture.direction.line.name,
+          latitude: fresh && latest ? Number(latest.latitude) : null,
+          longitude: fresh && latest ? Number(latest.longitude) : null,
+          recordedAt: latest ? latest.recordedAt.toISOString() : null,
+          source: latest ? latest.source : null,
+          fresh,
+        }),
+      ];
+    });
+  }
+
+  private isFresh(recordedAt: Date) {
+    const staleAfter = Number(process.env.STALE_AFTER_SECONDS ?? 90);
+    const limit = Number.isFinite(staleAfter) ? staleAfter : 90;
+    return Date.now() - recordedAt.getTime() <= limit * 1000;
   }
 
   async listDepartures(query: {
@@ -94,23 +157,25 @@ export class PublicService {
       },
     });
 
-    return departures.map((departure) => ({
-      id: departure.id,
-      lineId: departure.direction.line.id,
-      lineCode: departure.direction.line.code,
-      lineName: departure.direction.line.name,
-      directionId: departure.direction.id,
-      directionName: departure.direction.name,
-      serviceDate: formatServiceDate(departure.serviceDate),
-      plannedStart: departure.plannedStart.toISOString(),
-      plannedEnd: departure.plannedEnd.toISOString(),
-      stopTimes: departure.stopTimes.map((item) => ({
-        sequence: item.directionStop.sequence,
-        stopId: item.directionStop.stop.id,
-        code: item.directionStop.stop.code,
-        name: item.directionStop.stop.name,
-        plannedTime: item.plannedTime.toISOString(),
-      })),
-    }));
+    return departures.map((departure) =>
+      toPublicDeparture({
+        id: departure.id,
+        lineId: departure.direction.line.id,
+        lineCode: departure.direction.line.code,
+        lineName: departure.direction.line.name,
+        directionId: departure.direction.id,
+        directionName: departure.direction.name,
+        serviceDate: formatServiceDate(departure.serviceDate),
+        plannedStart: departure.plannedStart.toISOString(),
+        plannedEnd: departure.plannedEnd.toISOString(),
+        stopTimes: departure.stopTimes.map((item) => ({
+          sequence: item.directionStop.sequence,
+          stopId: item.directionStop.stop.id,
+          code: item.directionStop.stop.code,
+          name: item.directionStop.stop.name,
+          plannedTime: item.plannedTime.toISOString(),
+        })),
+      }),
+    );
   }
 }

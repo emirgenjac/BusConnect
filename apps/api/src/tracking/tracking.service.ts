@@ -6,6 +6,7 @@ import {
 } from "@nestjs/common";
 import { PositionSource, Prisma } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
+import { toPublicLatest } from "../public/public-dto";
 import { hashDeviceToken } from "./hash-token";
 import {
   knotsToMps,
@@ -169,19 +170,18 @@ export class TrackingService {
   async latest() {
     const position = await this.prisma.position.findFirst({
       orderBy: { recordedAt: "desc" },
-      include: { bus: true, device: true },
+      include: { bus: true },
     });
     if (!position) {
       return null;
     }
-    return {
+    return toPublicLatest({
       busCode: position.bus.code,
-      deviceName: position.device.name,
       latitude: Number(position.latitude),
       longitude: Number(position.longitude),
       recordedAt: position.recordedAt.toISOString(),
       receivedAt: position.receivedAt.toISOString(),
       source: position.source,
-    };
+    });
   }
 }

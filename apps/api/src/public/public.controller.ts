@@ -15,6 +15,11 @@ export class PublicController {
     return this.publicApi.listStops();
   }
 
+  @Get("active-buses")
+  listActiveBuses() {
+    return this.publicApi.listActiveBuses();
+  }
+
   @Get("departures")
   listDepartures(
     @Query("date") date?: string,

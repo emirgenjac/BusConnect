@@ -37,9 +37,13 @@ Ovaj dokument je radni plan za kod. Elaborat (`docs/BusConnect-elaborat-i-plan.p
 | T06.3 završetak | 2 | da, urađeno |
 | T06.4 GPS samo uz aktivnu vožnju | 2 | da, urađeno |
 | T07.1 javni API linija, stajališta i polazaka | 3 | da, urađeno |
-| **Implementacija do sada** | **81** | **81 / 140** |
+| T07.2 javni DTO bez privatnih polja | 1 | da, urađeno |
+| T07.3 putnička stranica | 3 | da, urađeno |
+| T07.4 karta aktivnih autobusa | 3 | da, urađeno |
+| T07.5 prag 90 s i skidanje nakon završetka | 2 | da, urađeno |
+| **Implementacija do sada** | **90** | **90 / 140** |
 
-Ostaje **59 sati** implementacije. Sljedeći task je T07.2, javni DTO bez privatnih polja, R9 (1 h).
+Ostaje **50 sati** implementacije. Sljedeći task je T08.1, dnevni raspored (3 h).
 
 ## Šta se gradi
 
@@ -363,10 +367,10 @@ Primjer preklopa za T05.4:
 | ID | Zadatak | h | Zavisi | Gotovo kad |
 | --- | --- | ---: | --- | --- |
 | T07.1 | Javni API linija, stajališta i polazaka | 3 | T05.2 | Otkazan polazak nije u odgovoru — urađeno |
-| T07.2 | Javni DTO bez privatnih polja, R9 | 1 | T07.1 | U JSON-u nema driver, email, phone, token |
-| T07.3 | Putnička stranica | 3 | T07.1 | Na 390 px red je čitljiv |
-| T07.4 | Karta aktivnih autobusa | 3 | T06.4, T07.1 | Svježa tačka ima marker |
-| T07.5 | Prag 90 s i skidanje nakon završetka | 2 | T07.4, T06.3 | Stara tačka i završena vožnja nemaju marker, imaju poruku |
+| T07.2 | Javni DTO bez privatnih polja, R9 | 1 | T07.1 | U JSON-u nema driver, email, phone, token — urađeno |
+| T07.3 | Putnička stranica | 3 | T07.1 | Na 390 px red je čitljiv — urađeno |
+| T07.4 | Karta aktivnih autobusa | 3 | T06.4, T07.1 | Svježa tačka ima marker — urađeno |
+| T07.5 | Prag 90 s i skidanje nakon završetka | 2 | T07.4, T06.3 | Stara tačka i završena vožnja nemaju marker, imaju poruku — urađeno |
 
 ### Faza 8 — raspored i izvještaj (10 h)
 
@@ -429,4 +433,4 @@ Poznata ograničenja koja predaja ponavlja: jedan prevoznik i ručni raspored; n
 
 ## Sljedeći task
 
-T07.2 — javni DTO bez privatnih polja, R9.
+T08.1 — dnevni raspored.
